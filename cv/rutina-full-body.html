@@ -226,7 +226,8 @@
 
     .exercise-details {
       color: var(--text-muted);
-      line-height: 1.55;
+      font-size: 0.9rem;
+      line-height: 1.35;
       margin-bottom: 15px;
     }
 
@@ -272,6 +273,10 @@
       color: var(--text-muted);
       font-weight: 600;
       transition: all 0.2s;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
     }
 
     .set-checkbox label:hover {
@@ -287,6 +292,7 @@
     /* TIPS */
 
     .tips {
+      display: none; /* Oculto temporalmente: quitar esta línea para volver a mostrar los tips */
       background: #25231b;
       border-left: 3px solid var(--warning);
       padding: 12px 14px;
@@ -301,42 +307,13 @@
       color: var(--warning);
     }
 
-    /* GENERAL NOTES */
+    /* RESET */
 
-    .notes {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 22px;
-      border-radius: 14px;
+    .reset-wrap {
+      display: flex;
+      justify-content: flex-end;
       margin-top: 20px;
     }
-
-    .notes h2 {
-      color: var(--accent);
-      font-size: 1.3em;
-      margin-bottom: 15px;
-    }
-
-    .notes ul {
-      list-style: none;
-    }
-
-    .notes li {
-      color: var(--text-muted);
-      padding: 9px 0;
-      border-bottom: 1px solid var(--border);
-      line-height: 1.5;
-    }
-
-    .notes li:last-child {
-      border-bottom: none;
-    }
-
-    .notes strong {
-      color: var(--text);
-    }
-
-    /* RESET */
 
     .reset-btn {
       background: transparent;
@@ -346,8 +323,12 @@
       border-radius: 8px;
       cursor: pointer;
       font-size: 0.9em;
-      margin-top: 18px;
       transition: all 0.2s;
+    }
+
+    .reset-btn:focus-visible {
+      outline: 2px solid var(--danger);
+      outline-offset: 3px;
     }
 
     .reset-btn:hover {
@@ -403,6 +384,11 @@
         align-items: flex-start;
         flex-direction: column;
       }
+
+      .reset-btn {
+        width: 100%;
+        padding: 12px 18px;
+      }
     }
   </style>
 </head>
@@ -422,13 +408,13 @@
 
     <div class="stats">
       <div class="stat-card">
-        <h3 id="completedSets">0</h3>
-        <p>Series completadas</p>
+        <h3 id="totalSets">0</h3>
+        <p>Series totales</p>
       </div>
 
       <div class="stat-card">
-        <h3 id="totalSets">0</h3>
-        <p>Series totales</p>
+        <h3 id="completedSets">0</h3>
+        <p>Completadas</p>
       </div>
 
       <div class="stat-card">
@@ -463,7 +449,7 @@
       <div class="exercise-card">
         <div class="exercise-header">
           <span class="exercise-title">1. Prensa de piernas</span>
-          <span class="pattern">Dominante de rodilla</span>
+          <!-- <span class="pattern">Dominante de rodilla</span> -->
         </div>
         <div class="exercise-specs">
           <span class="spec">3 series</span>
@@ -487,7 +473,7 @@
       <div class="exercise-card">
         <div class="exercise-header">
           <span class="exercise-title">2. Press de pecho</span>
-          <span class="pattern">Empuje horizontal</span>
+          <!-- <span class="pattern">Empuje horizontal</span> -->
         </div>
         <div class="exercise-specs">
           <span class="spec">3 series</span>
@@ -510,7 +496,7 @@
       <div class="exercise-card">
         <div class="exercise-header">
           <span class="exercise-title">3. Jalón dorsal</span>
-          <span class="pattern">Tirón</span>
+          <!-- <span class="pattern">Tirón</span> -->
         </div>
         <div class="exercise-specs">
           <span class="spec">3 series</span>
@@ -533,7 +519,7 @@
       <div class="exercise-card">
         <div class="exercise-header">
           <span class="exercise-title">4. Peso muerto rumano con mancuernas</span>
-          <span class="pattern">Bisagra de cadera</span>
+          <!-- <span class="pattern">Bisagra de cadera</span> -->
         </div>
         <div class="exercise-specs">
           <span class="spec">2 series</span>
@@ -556,7 +542,7 @@
       <div class="exercise-card">
         <div class="exercise-header">
           <span class="exercise-title">5. Curl femoral en máquina</span>
-          <span class="pattern">Flexión de rodilla</span>
+          <!-- <span class="pattern">Flexión de rodilla</span> -->
         </div>
         <div class="exercise-specs">
           <span class="spec">2 series</span>
@@ -578,7 +564,7 @@
       <div class="exercise-card">
         <div class="exercise-header">
           <span class="exercise-title">6. Press militar en máquina</span>
-          <span class="pattern">Empuje vertical</span>
+          <!-- <span class="pattern">Empuje vertical</span> -->
         </div>
         <div class="exercise-specs">
           <span class="spec">2 series</span>
@@ -600,7 +586,7 @@
       <div class="exercise-card">
         <div class="exercise-header">
           <span class="exercise-title">7. Plancha frontal</span>
-          <span class="pattern">Core · Estabilidad</span>
+          <!-- <span class="pattern">Core · Estabilidad</span> -->
         </div>
         <div class="exercise-specs">
           <span class="spec">2 series</span>
@@ -622,7 +608,7 @@
       <div class="exercise-card">
         <div class="exercise-header">
           <span class="exercise-title">8. Curl de bíceps</span>
-          <span class="pattern">Flexión de codo</span>
+          <!-- <span class="pattern">Flexión de codo</span> -->
         </div>
         <div class="exercise-specs">
           <span class="spec">2 series</span>
@@ -644,7 +630,7 @@
       <div class="exercise-card">
         <div class="exercise-header">
           <span class="exercise-title">9. Extensión de tríceps en polea</span>
-          <span class="pattern">Extensión de codo</span>
+          <!-- <span class="pattern">Extensión de codo</span> -->
         </div>
         <div class="exercise-specs">
           <span class="spec">2 series</span>
@@ -665,60 +651,12 @@
     </div>
 
 
-    <!-- NOTES -->
+    <!-- RESET -->
 
-    <div class="notes">
-
-      <h2>📋 Principios de la rutina</h2>
-
-      <ul>
-        <li>
-          <strong>Frecuencia:</strong>
-          3 días por semana, dejando aproximadamente un día de recuperación
-          entre sesiones.
-        </li>
-
-        <li>
-          <strong>Intensidad:</strong>
-          Mantén aproximadamente 2–3 repeticiones en reserva (RIR).
-          No entrenes al fallo durante esta fase inicial.
-        </li>
-
-        <li>
-          <strong>Progresión:</strong>
-          Cuando completes el máximo de repeticiones en todas las series
-          con buena técnica y margen suficiente, aumenta ligeramente el peso.
-        </li>
-
-        <li>
-          <strong>Descanso:</strong>
-          Los ejercicios grandes necesitan recuperación. No tengas prisa
-          por reducir los descansos.
-        </li>
-
-        <li>
-          <strong>Objetivo:</strong>
-          Construir y conservar fuerza, masa muscular, estabilidad y
-          autonomía a largo plazo.
-        </li>
-
-        <li>
-          <strong>Calentamiento:</strong>
-          5–10 minutos de actividad suave y algunas series de aproximación
-          antes de los ejercicios principales.
-        </li>
-
-        <li>
-          <strong>Señales de alerta:</strong>
-          Dolor agudo o articular no habitual = detener el ejercicio y
-          revisar la ejecución/carga. Fatiga muscular controlada = normal.
-        </li>
-      </ul>
-
-      <button class="reset-btn" onclick="resetProgress()">
+    <div class="reset-wrap">
+      <button class="reset-btn" type="button" onclick="resetProgress()">
         🔄 Reiniciar progreso
       </button>
-
     </div>
 
   </div>
