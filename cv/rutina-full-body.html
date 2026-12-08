@@ -89,6 +89,104 @@
       font-size: 0.85em;
     }
 
+    /* TIMER */
+
+    .timer {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .timer-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .timer-title {
+      color: var(--text-muted);
+      font-size: 0.85em;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .timer-display {
+      font-size: 2.2em;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+      color: var(--text);
+    }
+
+    .timer.is-running .timer-display {
+      color: var(--accent);
+    }
+
+    .timer-controls {
+      display: flex;
+      gap: 10px;
+    }
+
+    .timer-btn {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
+    }
+
+    .timer-btn svg {
+      width: 24px;
+      height: 24px;
+      fill: currentColor;
+    }
+
+    .timer-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .timer-btn--primary {
+      background: var(--accent-dark);
+      border: 2px solid var(--accent);
+      color: white;
+    }
+
+    .timer-btn--primary:hover {
+      background: var(--accent);
+    }
+
+    .timer-btn--secondary {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .timer-btn--secondary:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .timer-btn .icon-pause,
+    .timer.is-running .timer-btn .icon-play {
+      display: none;
+    }
+
+    .timer.is-running .timer-btn .icon-pause {
+      display: block;
+    }
+
     /* EXERCISES */
 
     .exercises {
@@ -284,6 +382,19 @@
         font-size: 1.4em;
       }
 
+      .timer {
+        padding: 12px 14px;
+      }
+
+      .timer-display {
+        font-size: 1.9em;
+      }
+
+      .timer-btn {
+        width: 46px;
+        height: 46px;
+      }
+
       .exercise-card {
         padding: 17px;
       }
@@ -323,6 +434,24 @@
       <div class="stat-card">
         <h3 id="progress">0%</h3>
         <p>Progreso</p>
+      </div>
+    </div>
+
+    <!-- TIMER -->
+
+    <div class="timer" id="timer">
+      <div class="timer-info">
+        <h2 class="timer-title" id="timerTitle">⏱️ Descanso entre series</h2>
+        <span class="timer-display" id="timerDisplay" role="timer" aria-labelledby="timerTitle">00:00:00</span>
+      </div>
+      <div class="timer-controls">
+        <button class="timer-btn timer-btn--primary" id="timerToggle" type="button" aria-label="Iniciar cronómetro" title="Iniciar">
+          <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z"/></svg>
+          <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm7 0h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/></svg>
+        </button>
+        <button class="timer-btn timer-btn--secondary" id="timerReset" type="button" aria-label="Reiniciar cronómetro" title="Reiniciar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L7.5 6.5 12 11V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>
+        </button>
       </div>
     </div>
 
@@ -700,6 +829,66 @@
 
 
     window.addEventListener('load', loadProgress);
+
+
+    /* TIMER */
+
+    (function () {
+
+      const timerEl = document.getElementById('timer');
+      const display = document.getElementById('timerDisplay');
+      const toggleBtn = document.getElementById('timerToggle');
+      const resetBtn = document.getElementById('timerReset');
+
+      let elapsed = 0;       // ms acumulados en pausas anteriores
+      let startedAt = null;  // marca de inicio del tramo en curso
+      let intervalId = null;
+
+      const pad = n => String(n).padStart(2, '0');
+
+      function render() {
+        const ms = elapsed + (startedAt ? Date.now() - startedAt : 0);
+        const total = Math.floor(ms / 1000);
+        const h = Math.floor(total / 3600);
+        const m = Math.floor((total % 3600) / 60);
+        const s = total % 60;
+        display.textContent = pad(h) + ':' + pad(m) + ':' + pad(s);
+      }
+
+      function setRunningUI(running) {
+        timerEl.classList.toggle('is-running', running);
+        toggleBtn.setAttribute('aria-label', running ? 'Pausar cronómetro' : 'Iniciar cronómetro');
+        toggleBtn.title = running ? 'Pausar' : 'Iniciar';
+      }
+
+      function start() {
+        startedAt = Date.now();
+        intervalId = setInterval(render, 250);
+        setRunningUI(true);
+      }
+
+      function pause() {
+        elapsed += Date.now() - startedAt;
+        startedAt = null;
+        clearInterval(intervalId);
+        intervalId = null;
+        render();
+        setRunningUI(false);
+      }
+
+      function reset() {
+        clearInterval(intervalId);
+        intervalId = null;
+        startedAt = null;
+        elapsed = 0;
+        render();
+        setRunningUI(false);
+      }
+
+      toggleBtn.addEventListener('click', () => (startedAt ? pause() : start()));
+      resetBtn.addEventListener('click', reset);
+
+    })();
 
   </script>
 
