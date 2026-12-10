@@ -92,6 +92,10 @@
     /* TIMER */
 
     .timer {
+      --timer-top: 12px;
+      position: sticky;
+      top: var(--timer-top);
+      z-index: 10;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -101,6 +105,18 @@
       align-items: center;
       justify-content: space-between;
       gap: 16px;
+      transition: box-shadow 0.25s, border-color 0.25s;
+    }
+
+    /* Al quedarse fijo, se separa visualmente del contenido que pasa por debajo */
+    .timer.is-stuck {
+      border-color: var(--accent-dark);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    .timer-sentinel {
+      height: 1px;
+      margin-bottom: -1px;
     }
 
     .timer-info {
@@ -365,7 +381,25 @@
       }
 
       .timer {
+        --timer-top: 8px;
         padding: 12px 14px;
+      }
+
+      /* Fijo en móvil: se oculta el título para ocupar menos pantalla */
+      .timer-title {
+        max-height: 2em;
+        overflow: hidden;
+        transition: max-height 0.2s ease, opacity 0.2s ease;
+      }
+
+      .timer.is-stuck .timer-title {
+        max-height: 0;
+        opacity: 0;
+      }
+
+      .timer.is-stuck {
+        padding-top: 8px;
+        padding-bottom: 8px;
       }
 
       .timer-btn {
@@ -421,6 +455,7 @@
 
     <!-- TIMER -->
 
+    <div class="timer-sentinel" id="timerSentinel" aria-hidden="true"></div>
     <div class="timer" id="timer">
       <div class="timer-info">
         <h2 class="timer-title" id="timerTitle">⏱️ Descanso series</h2>
@@ -821,6 +856,15 @@
 
       toggleBtn.addEventListener('click', () => (startedAt ? pause() : start()));
       resetBtn.addEventListener('click', reset);
+
+      // Detecta cuándo la caja queda fija arriba para darle sombra
+      const sentinel = document.getElementById('timerSentinel');
+      if ('IntersectionObserver' in window && sentinel) {
+        const top = parseInt(getComputedStyle(timerEl).top, 10) || 0;
+        new IntersectionObserver(([entry]) => {
+          timerEl.classList.toggle('is-stuck', !entry.isIntersecting && entry.boundingClientRect.top < top + 1);
+        }, { rootMargin: `-${top + 1}px 0px 0px 0px`, threshold: 0 }).observe(sentinel);
+      }
 
     })();
 
