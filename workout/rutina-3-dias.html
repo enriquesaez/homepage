@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rutina de 3 días</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #111318;
+      --surface: #1a1d24;
+      --surface-2: #222630;
+      --border: #303541;
+      --text: #f1f3f5;
+      --text-muted: #9da3ae;
+      --accent: #7c8cff;
+      --accent-dark: #626fd6;
+      --success: #4ade80;
+      --warning: #fbbf24;
+      --danger: #f87171;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    /* HEADER */
+
+    .header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px;
+      border-radius: 16px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .header h1 {
+      color: var(--accent);
+      margin-bottom: 4px;
+      font-size: 1.2em;
+    }
+
+    /* Título centrado y botón de vuelta a la izquierda */
+    .header-bar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-bar h1 {
+      margin-bottom: 0;
+    }
+
+    .back-btn {
+      justify-self: start;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 6px 10px 6px 6px;
+      border-radius: 8px;
+      color: var(--text-muted);
+      font-size: 0.85em;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.2s, color 0.2s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .back-btn svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+
+    .back-btn:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .back-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .header p {
+      color: var(--text-muted);
+      font-size: 1.05em;
+    }
+
+    /* STATS */
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 16px;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .stat-card h3 {
+      color: var(--accent);
+      font-size: 1.3em;
+      margin-bottom: 0;
+    }
+
+    .stat-card p {
+      color: var(--text-muted);
+      font-size: 0.85em;
+    }
+
+    /* TIMER */
+
+    .timer {
+      --timer-top: 12px;
+      position: sticky;
+      top: var(--timer-top);
+      z-index: 10;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      transition: box-shadow 0.25s, border-color 0.25s;
+    }
+
+    /* Al quedarse fijo, se separa visualmente del contenido que pasa por debajo */
+    .timer.is-stuck {
+      border-color: var(--accent-dark);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    .timer-sentinel {
+      height: 1px;
+      margin-bottom: -1px;
+    }
+
+    .timer-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .timer-title {
+      color: var(--text-muted);
+      font-size: 0.85em;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .timer-display {
+      font-size: 1.5em;
+      text-align: right;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+      color: var(--text);
+    }
+
+    .timer.is-running .timer-display {
+      color: var(--accent);
+    }
+
+    .timer-controls {
+      display: flex;
+      gap: 10px;
+    }
+
+    .timer-btn {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
+    }
+
+    .timer-btn svg {
+      width: 24px;
+      height: 24px;
+      fill: currentColor;
+    }
+
+    .timer-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .timer-btn--primary {
+      background: var(--accent-dark);
+      border: 2px solid var(--accent);
+      color: white;
+    }
+
+    .timer-btn--primary:hover {
+      background: var(--accent);
+    }
+
+    .timer-btn--secondary {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .timer-btn--secondary:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .timer-btn .icon-pause,
+    .timer.is-running .timer-btn .icon-play {
+      display: none;
+    }
+
+    .timer.is-running .timer-btn .icon-pause {
+      display: block;
+    }
+
+    /* DAY TABS */
+
+    .day-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .day-tab {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      color: var(--text-muted);
+      font: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .day-tab-label {
+      font-weight: 600;
+      font-size: 1em;
+    }
+
+    .day-tab-muscles {
+      font-size: 0.78em;
+    }
+
+    .day-tab:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .day-tab[aria-selected="true"] {
+      background: var(--accent-dark);
+      border-color: var(--accent);
+      color: white;
+    }
+
+    .day-tab:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .day-panel[hidden] {
+      display: none;
+    }
+
+    /* Título de grupo muscular dentro de cada día */
+    .muscle-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--accent);
+      font-size: 0.95em;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-top: 6px;
+    }
+
+    .muscle-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .muscle-title:not(:first-child) {
+      margin-top: 18px;
+    }
+
+    /* EXERCISES */
+
+    .exercises {
+      display: grid;
+      gap: 14px;
+    }
+
+    .exercise-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+    }
+
+    .exercise-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .exercise-title {
+      font-size: 1.1em;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .pattern {
+      background: var(--accent-dark);
+      color: white;
+      padding: 4px 11px;
+      border-radius: 20px;
+      font-size: 0.78em;
+      white-space: nowrap;
+    }
+
+    .exercise-details {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.35;
+      margin-bottom: 15px;
+    }
+
+    .exercise-specs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+    }
+
+    .spec {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 0.85em;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* SET TRACKER */
+
+    .sets-tracker {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .set-checkbox input {
+      display: none;
+    }
+
+    .set-checkbox label {
+      width: 48px;
+      height: 42px;
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-weight: 600;
+      transition: all 0.2s;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .set-checkbox label:hover {
+      border-color: var(--accent);
+    }
+
+    .set-checkbox input:checked + label {
+      background: var(--accent-dark);
+      border-color: var(--accent);
+      color: white;
+    }
+
+    /* TIPS */
+
+    .tips {
+      display: none; /* Oculto temporalmente: quitar esta línea para volver a mostrar los tips */
+      background: #25231b;
+      border-left: 3px solid var(--warning);
+      padding: 12px 14px;
+      border-radius: 7px;
+      margin-top: 15px;
+      color: #d8d2bd;
+      font-size: 0.9em;
+      line-height: 1.5;
+    }
+
+    .tips strong {
+      color: var(--warning);
+    }
+
+    /* RESET */
+
+    .reset-wrap {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 20px;
+    }
+
+    .reset-btn {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid var(--danger);
+      padding: 10px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9em;
+      transition: all 0.2s;
+    }
+
+    .reset-btn:focus-visible {
+      outline: 2px solid var(--danger);
+      outline-offset: 3px;
+    }
+
+    .reset-btn:hover {
+      background: var(--danger);
+      color: #111318;
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 600px) {
+      body {
+        padding: 12px;
+      }
+
+      .header {
+        padding: 6px 16px;
+      }
+
+      .header h1 {
+        font-size: 1.1em;
+      }
+
+      .stats {
+        gap: 8px;
+      }
+
+      .stat-card {
+        padding: 6px 6px;
+      }
+
+      .stat-card h3 {
+        font-size: 1.3em;
+      }
+
+      .timer {
+        --timer-top: 8px;
+        padding: 12px 14px;
+      }
+
+      /* Fijo en móvil: se oculta el título para ocupar menos pantalla */
+      .timer-title {
+        max-height: 2em;
+        overflow: hidden;
+        transition: max-height 0.2s ease, opacity 0.2s ease;
+      }
+
+      .timer.is-stuck .timer-title {
+        max-height: 0;
+        opacity: 0;
+      }
+
+      .timer.is-stuck {
+        padding-top: 8px;
+        padding-bottom: 8px;
+      }
+
+      .timer-btn {
+        width: 46px;
+        height: 46px;
+      }
+
+      .exercise-card {
+        padding: 17px;
+      }
+
+      .exercise-header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .reset-btn {
+        width: 100%;
+        padding: 12px 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <!-- HEADER -->
+
+    <div class="header header-bar">
+      <a class="back-btn" href="index.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.4 5.4a1 1 0 0 1 0 1.4L10.1 12l5.3 5.2a1 1 0 1 1-1.4 1.4l-6-6a1 1 0 0 1 0-1.4l6-6a1 1 0 0 1 1.4 0z"/></svg>
+        Rutinas
+      </a>
+      <h1>Rutina de 3 días</h1>
+    </div>
+
+    <!-- DAY TABS -->
+
+    <div class="day-tabs" role="tablist" aria-label="Día de entrenamiento">
+      <button class="day-tab" type="button" role="tab" id="tab-d1" aria-controls="panel-d1" aria-selected="true" tabindex="0" data-day="1">
+        <span class="day-tab-label">Día 1</span>
+        <span class="day-tab-muscles">Pectoral · Bíceps</span>
+      </button>
+      <button class="day-tab" type="button" role="tab" id="tab-d2" aria-controls="panel-d2" aria-selected="false" tabindex="-1" data-day="2">
+        <span class="day-tab-label">Día 2</span>
+        <span class="day-tab-muscles">Hombro · Pierna</span>
+      </button>
+      <button class="day-tab" type="button" role="tab" id="tab-d3" aria-controls="panel-d3" aria-selected="false" tabindex="-1" data-day="3">
+        <span class="day-tab-label">Día 3</span>
+        <span class="day-tab-muscles">Espalda · Tríceps</span>
+      </button>
+    </div>
+
+    <!-- STATS -->
+
+    <div class="stats">
+      <div class="stat-card">
+        <h3 id="totalSets">0</h3>
+        <p>Series totales</p>
+      </div>
+
+      <div class="stat-card">
+        <h3 id="completedSets">0</h3>
+        <p>Completadas</p>
+      </div>
+
+      <div class="stat-card">
+        <h3 id="progress">0%</h3>
+        <p>Progreso</p>
+      </div>
+    </div>
+
+    <!-- TIMER -->
+
+    <div class="timer-sentinel" id="timerSentinel" aria-hidden="true"></div>
+    <div class="timer" id="timer">
+      <div class="timer-info">
+        <h2 class="timer-title" id="timerTitle">⏱️ Descanso series</h2>
+        <span class="timer-display" id="timerDisplay" role="timer" aria-labelledby="timerTitle">00:00:00</span>
+      </div>
+      <div class="timer-controls">
+        <button class="timer-btn timer-btn--primary" id="timerToggle" type="button" aria-label="Iniciar cronómetro" title="Iniciar">
+          <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z"/></svg>
+          <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm7 0h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/></svg>
+        </button>
+        <button class="timer-btn timer-btn--secondary" id="timerReset" type="button" aria-label="Reiniciar cronómetro" title="Reiniciar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L7.5 6.5 12 11V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- ROUTINE -->
+
+    <div class="routine">
+
+      <!-- DÍA 1: PECTORAL · BÍCEPS -->
+      <div class="day-panel exercises" role="tabpanel" id="panel-d1" aria-labelledby="tab-d1">
+
+        <h2 class="muscle-title">Pectoral</h2>
+
+        <div class="exercise-card">
+          <div class="exercise-header">
+            <span class="exercise-title">1. Press banca</span>
+          </div>
+          <div class="exercise-specs">
+            <span class="spec">3 series</span>
+            <span class="spec">8–10 reps</span>
+            <span class="spec">Descanso: 2 min</span>
+          </div>
+          <div class="exercise-details">
+            Túmbate con los omóplatos juntos y los pies firmes en el suelo. Baja la barra controlada hasta la parte media del pecho y empuja sin despegar la cadera del banco.
+          </div>
+          <div class="sets-tracker">
+            <div class="set-checkbox"><input type="checkbox" id="d1e1s1" onchange="updateStats()"><label for="d1e1s1">S1</label></div>
+            <div class="set-checkbox"><input type="checkbox" id="d1e1s2" onchange="updateStats()"><label for="d1e1s2">S2</label></div>
+            <div class="set-checkbox"><input type="checkbox" id="d1e1s3" onchange="updateStats()"><label for="d1e1s3">S3</label></div>
+          </div>
+        </div>
+
+        <div class="exercise-card">
+          <div class="exercise-header">
+            <span class="exercise-title">2. Press inclinado</span>
+          </div>
+          <div class="exercise-specs">
+            <span class="spec">3 series</span>
+            <span class="spec">8–10 reps</span>
+            <span class="spec">Descanso: 2 min</span>
+          </div>
+          <div class="exercise-details">
+            Banco a 30–45°. Baja la barra o las mancuernas hacia la parte alta del pecho y empuja con los codos ligeramente por debajo de la línea de los hombros.
+          </div>
+          <div class="sets-tracker">
+            <div class="set-checkbox"><input type="checkbox" id="d1e2s1" onchange="updateStats()"><label for="d1e2s1">S1</label></div>
+            <div class="set-checkbox"><input type="checkbox" id="d1e2s2" onchange="updateStats()"><label for="d1e2s2">S2</label></div>
+            <div class="set-checkbox"><input type="checkbox" id="d1e2s3" onchange="updateStats()"><label for="d1e2s3">S3</label></div>
+          </div>
+        </div>
+
+        <div class="exercise-card">
+          <div class="exercise-header">
+            <span class="exercise-title">3. Aperturas con mancuernas</span>
+          </div>
+          <div class="exercise-specs">
+            <span class="spec">3 series</span>
+            <span class="spec">8–10 reps</span>
+            <span class="spec">Descanso: 2 min</span>
+          </div>
+          <div class="exercise-details">
+            Con los codos ligeramente flexionados y fijos, abre los brazos en arco hasta notar estiramiento en el pecho, sin bajar más allá de la línea de los hombros.
+          </div>
+          <div class="sets-tracker">
+            <div class="set-checkbox"><input type="checkbox" id="d1e3s1" onchange="updateStats()"><label for="d1e3s1">S1</label></div>
+            <div class="set-checkbox"><input type="checkbox" id="d1e3s2" onchange="updateStats()"><label for="d1e3s2">S2</label></div>
+            <div class="set-checkbox"><input type="checkbox" id="d1e3s3" onchange="updateStats()"><label for="d1e3s3">S3</label></div>
+          </div>
+        </div>
+
+        <h2 class="muscle-title">Bíceps</h2>
+
+        <div class="exercise-card">
+          <div class="exercise-header">
+            <span class="exercise-title">4. Curl con barra recta</span>
+          </div>
+          <div class="exercise-specs">
+            <span class="spec">3 series</span>
+            <span class="spec">8–10 reps</span>
+            <span class="spec">Descanso: 2 min</span>
+          </div>
+          <div class="exercise-details">
+            De pie y con los codos pegados al cuerpo. Sube la barra sin balancear el torso y bájala controlada hasta extender casi por completo los brazos.
+          </div>
+          <div class="sets-tracker">
+            <div class="set-checkbox"><input type="checkbox" id="d1e4s1" onchange="updateStats()"><label for="d1e4s1">S1</label></div>
+            <div class="set-checkbox"><input type="checkbox" id="d1e4s2" onchange="updateStats()"><label for="d1e4s2">S2</label></div>
+            <div class="set-checkbox"><input type="checkbox" id="d1e4s3" onchange="updateStats()"><label for="d1e4s3">S3</label></div>
+          </div>
+        </div>
+
+        <div class="exercise-card">
+          <div class="exercise-header">
+            <span class="exercise-title">5. Curl con mancuerna, agarre martillo</span>
+          </div>
+          <div class="exercise-specs">
+            <span class="spec">3 series</span>
+            <span class="spec">8–10 reps</span>
+            <span class="spec">Descanso: 2 min</span>
+          </div>
+          <div class="exercise-details">
+            Palmas mirándose entre sí durante todo el recorrido. Flexiona el codo sin girar la muñeca ni adelantar el hombro.
+          </div>
+          <div class="sets-tracker">
+            <div class="set-checkbox"><input type="checkbox" id="d1e5s1" onchange="updateStats()"><label for="d1e5s1">S1</label></div>
+            <div class="set-checkbox"><input type="checkbox" id="d1e5s2" onchange="updateStats()"><label for="d1e5s2">S2</label></div>
+            <div class="set-checkbox"><input type="checkbox" id="d1e5s3" onchange="updateStats()"><label for="d1e5s3">S3</label></div>
+          </div>
+        </div>
+
+        <div class="exercise-card">
+          <div class="exercise-header">
+            <span class="exercise-title">6. Curl en banco Scott</span>
+          </div>
+          <div class="exercise-specs">
+            <span class="spec">3 series</span>
+            <span class="spec">8–10 reps</span>
+            <span class="spec">Descanso: 2 min</span>
+          </div>
+          <div class="exercise-details">
+            Apoya la parte posterior de los brazos en el banco. Baja despacio y sin bloquear el codo abajo del todo, que es donde más tensión soporta la articulación.
+          </div>
+          <div class="sets-tracker">
+            <div class="set-checkbox"><input type="checkbox" id="d1e6s1" onchange="updateStats()"><label for="d1e6s1">S1</label></div>
+            <div class="set-checkbox"><input type="checkbox" id="d1e6s2" onchange="updateStats()"><label for="d1e6s2">S2</label></div>
+            <div class="set-checkbox"><input type="checkbox" id="d1e6s3" onchange="updateStats()"><label for="d1e6s3">S3</label></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- DÍA 2: HOMBRO · PIERNA -->
+      <div class="day-panel exercises" role="tabpanel" id="panel-d2" aria-labelledby="tab-d2" hidden>
+
+        <h2 class="muscle-title">Hombro</h2>
+
+        <div class="exercise-card">
+          <div class="exercise-header">
+            <span class="exercise-title">1. Press militar</span>
+          </div>
+          <div class="exercise-specs">
+            <span class="spec">3 series</span>
+            <span class="spec">8–10 reps</span>
+            <span class="spec">Descanso: 2 min</span>
+          </div>
+          <div class="exercise-details">
+            Sentado o de pie, con el abdomen firme. Empuja la barra desde la altura de la barbilla hasta extender los brazos sobre la cabeza, sin arquear la zona lumbar.
+          </div>
+          <div class="sets-tracker">
+            <div class="set-checkbox"><input type="checkbox" id="d2e1s1" onchange="updateStats()"><label for="d2e1s1">S1</label></div>
+            <div class="set-checkbox"><input type="checkbox" id="d2e1s2" onchange="updateStats()"><label for="d2e1s2">S2</label></div>
+            <div class="set-checkbox"><input type="checkbox" id="d2e1s3" onchange="updateStats()"><label for="d2e1s3">S3</label></div>
+          </div>
+        </div>
+
+        <div class="exercise-card">
+          <div class="exercise-header">
+            <span class="exercise-title">2. Elevaciones laterales</span>
+          </div>
+          <div class="exercise-specs">
+            <span class="spec">3 series</span>
+            <span class="spec">8–10 reps</span>
+            <span class="spec">Descanso: 2 min</span>
+          </div>
+          <div class="exercise-details">
+            Con una ligera flexión de codos, eleva las mancuernas hacia los lados hasta la altura de los hombros. Evita encoger los trapecios y baja controlando el peso.
+          </div>
+          <div class="sets-tracker">
+            <div class="set-checkbox"><input type="checkbox" id="d2e2s1" onchange="updateStats()"><label for="d2e2s1">S1</label></div>
+            <div class="set-checkbox"><input type="checkbox" id="d2e2s2" onchange="updateStats()"><label for="d2e2s2">S2</label></div>
+            <div class="set-checkbox"><input type="checkbox" id="d2e2s3" onchange="updateStats()"><label for="d2e2s3">S3</label></div>
+          </div>
+        </div>
+
+        <div class="exercise-card">
+          <div class="exercise-header">
+            <span class="exercise-title">3. Pájaros</span>
+          </div>
+          <div class="exercise-specs">
+            <span class="spec">3 series</span>
+            <span class="spec">8–10 reps</span>
+            <span class="spec">Descanso: 2 min</span>
+          </div>
+          <div class="exercise-details">
+            Inclina el torso hacia delante con la espalda recta y abre los brazos hacia los lados para trabajar el deltoides posterior. Poco peso y movimiento controlado.
+          </div>
+          <div class="sets-tracker">
+            <div class="set-checkbox"><input type="checkbox" id="d2e3s1" onchange="updateStats()"><label for="d2e3s1">S1</label></div>
+            <div class="set-checkbox"><input type="checkbox" id="d2e3s2" onchange="updateStats()"><label for="d2e3s2">S2</label></div>
+            <div class="set-checkbox"><input type="checkbox" id="d2e3s3" onchange="updateStats()"><label for="d2e3s3">S3</label></div>
+          </div>
+        </div>
+
+        <div class="exercise-card">
+          <div class="exercise-header">
+            <span class="exercise-title">4. Encogimiento de hombros con barra</span>
+          </div>
+          <div class="exercise-specs">
+            <span class="spec">3 series</span>
+            <span class="spec">8–10 reps</span>
+            <span class="spec">Descanso: 2 min</span>
+          </div>
+          <div class="exercise-details">
+            Con los brazos extendidos, sube los hombros en vertical hacia las orejas, mantén un instante arriba y baja despacio, sin rotarlos.
+          </div>
+          <div class="sets-tracker">
+            <div class="set-checkbox"><input type="checkbox" id="d2e4s1" onchange="updateStats()"><label for="d2e4s1">S1</label></div>
+            <div class="set-checkbox"><input type="checkbox" id="d2e4s2" onchange="updateStats()"><label for="d2e4s2">S2</label></div>
+            <div class="set-checkbox"><input type="checkbox" id="d2e4s3" onchange="updateStats()"><label for="d2e4s3">S3</label></div>
+          </div>
+        </div>
+
+        <h2 class="muscle-title">Pierna</h2>
+
+        <div class="exercise-card">
+          <div class="exercise-header">
+            <span class="exercise-title">5. Prensa de piernas</span>
+          </div>
+          <div class="exercise-specs">
+            <span class="spec">3 series</span>
+            <span class="spec">8–10 reps</span>
+            <span class="spec">Descanso: 2 min</span>
+          </div>
+          <div class="exercise-details">
+            Empuja la plataforma manteniendo una posición estable y controlando tanto la bajada como la subida. Prioridad a la técnica y a un rango de movimiento cómodo.
+          </div>
+          <div class="sets-tracker">
+            <div class="set-checkbox"><input type="checkbox" id="d2e5s1" onchange="updateStats()"><label for="d2e5s1">S1</label></div>
+            <div class="set-checkbox"><input type="checkbox" id="d2e5s2" onchange="updateStats()"><label for="d2e5s2">S2</label></div>
+            <div class="set-checkbox"><input type="checkbox" id="d2e5s3" onchange="updateStats()"><label for="d2e5s3">S3</label></div>
+          </div>
+        </div>
+
+        <div class="exercise-card">
+          <div class="exercise-header">
+            <span class="exercise-title">6. Peso muerto rumano con mancuernas</span>
+          </div>
+          <div class="exercise-specs">
+            <span class="spec">3 series</span>
+            <span class="spec">8–10 reps</span>
+            <span class="spec">Descanso: 2 min</span>
+          </div>
+          <div class="exercise-details">
+            Lleva las caderas hacia atrás con las rodillas ligeramente flexionadas. Mantén las mancuernas cerca de las piernas y la columna estable. Desciende solo hasta donde puedas conservar la posición; no necesitas llegar al suelo.
+          </div>
+          <div class="sets-tracker">
+            <div class="set-checkbox"><input type="checkbox" id="d2e6s1" onchange="updateStats()"><label for="d2e6s1">S1</label></div>
+            <div class="set-checkbox"><input type="checkbox" id="d2e6s2" onchange="updateStats()"><label for="d2e6s2">S2</label></div>
+            <div class="set-checkbox"><input type="checkbox" id="d2e6s3" onchange="updateStats()"><label for="d2e6s3">S3</label></div>
+          </div>
+        </div>
+
+        <div class="exercise-card">
+          <div class="exercise-header">
+            <span class="exercise-title">7. Curl femoral en máquina</span>
+          </div>
+          <div class="exercise-specs">
+            <span class="spec">3 series</span>
+            <span class="spec">8–10 reps</span>
+            <span class="spec">Descanso: 2 min</span>
+          </div>
+          <div class="exercise-details">
+            Flexiona las rodillas de forma controlada, concentrándote en la parte posterior del muslo. Mantén el movimiento fluido, sin tirones.
+          </div>
+          <div class="sets-tracker">
+            <div class="set-checkbox"><input type="checkbox" id="d2e7s1" onchange="updateStats()"><label for="d2e7s1">S1</label></div>
+            <div class="set-checkbox"><input type="checkbox" id="d2e7s2" onchange="updateStats()"><label for="d2e7s2">S2</label></div>
+            <div class="set-checkbox"><input type="checkbox" id="d2e7s3" onchange="updateStats()"><label for="d2e7s3">S3</label></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- DÍA 3: ESPALDA · TRÍCEPS -->
+      <div class="day-panel exercises" role="tabpanel" id="panel-d3" aria-labelledby="tab-d3" hidden>
+
+        <h2 class="muscle-title">Espalda</h2>
+
+        <div class="exercise-card">
+          <div class="exercise-header">
+            <span class="exercise-title">1. Dominadas con agarre abierto</span>
+          </div>
+          <div class="exercise-specs">
+            <span class="spec">3 series</span>
+            <span class="spec">8–10 reps</span>
+            <span class="spec">Descanso: 2 min</span>
+          </div>
+          <div class="exercise-details">
+            Agarre algo más ancho que los hombros. Tira llevando el pecho hacia la barra y los codos hacia abajo, sin balanceos. Si aún no completas las repeticiones, usa banda elástica o máquina asistida.
+          </div>
+          <div class="sets-tracker">
+            <div class="set-checkbox"><input type="checkbox" id="d3e1s1" onchange="updateStats()"><label for="d3e1s1">S1</label></div>
+            <div class="set-checkbox"><input type="checkbox" id="d3e1s2" onchange="updateStats()"><label for="d3e1s2">S2</label></div>
+            <div class="set-checkbox"><input type="checkbox" id="d3e1s3" onchange="updateStats()"><label for="d3e1s3">S3</label></div>
+          </div>
+        </div>
+
+        <div class="exercise-card">
+          <div class="exercise-header">
+            <span class="exercise-title">2. Remo con mancuerna a una mano</span>
+          </div>
+          <div class="exercise-specs">
+            <span class="spec">3 series</span>
+            <span class="spec">8–10 reps</span>
+            <span class="spec">Descanso: 2 min</span>
+          </div>
+          <div class="exercise-details">
+            Apoya rodilla y mano en el banco con la espalda paralela al suelo. Lleva la mancuerna hacia la cadera con el codo pegado al cuerpo, sin girar el tronco.
+          </div>
+          <div class="sets-tracker">
+            <div class="set-checkbox"><input type="checkbox" id="d3e2s1" onchange="updateStats()"><label for="d3e2s1">S1</label></div>
+            <div class="set-checkbox"><input type="checkbox" id="d3e2s2" onchange="updateStats()"><label for="d3e2s2">S2</label></div>
+            <div class="set-checkbox"><input type="checkbox" id="d3e2s3" onchange="updateStats()"><label for="d3e2s3">S3</label></div>
+          </div>
+        </div>
+
+        <div class="exercise-card">
+          <div class="exercise-header">
+            <span class="exercise-title">3. Jalones al pecho</span>
+          </div>
+          <div class="exercise-specs">
+            <span class="spec">3 series</span>
+            <span class="spec">8–10 reps</span>
+            <span class="spec">Descanso: 2 min</span>
+          </div>
+          <div class="exercise-details">
+            Lleva la barra hacia la parte alta del pecho con el torso ligeramente inclinado atrás. Dirige los codos hacia abajo y controla la subida.
+          </div>
+          <div class="sets-tracker">
+            <div class="set-checkbox"><input type="checkbox" id="d3e3s1" onchange="updateStats()"><label for="d3e3s1">S1</label></div>
+            <div class="set-checkbox"><input type="checkbox" id="d3e3s2" onchange="updateStats()"><label for="d3e3s2">S2</label></div>
+            <div class="set-checkbox"><input type="checkbox" id="d3e3s3" onchange="updateStats()"><label for="d3e3s3">S3</label></div>
+          </div>
+        </div>
+
+        <h2 class="muscle-title">Tríceps</h2>
+
+        <div class="exercise-card">
+          <div class="exercise-header">
+            <span class="exercise-title">4. Fondos en paralelas</span>
+          </div>
+          <div class="exercise-specs">
+            <span class="spec">3 series</span>
+            <span class="spec">8–10 reps</span>
+            <span class="spec">Descanso: 2 min</span>
+          </div>
+          <div class="exercise-details">
+            Desciende controlado hasta que los codos formen unos 90° y empuja hasta extender los brazos. Torso vertical para enfocar el trabajo en el tríceps; si molestan los hombros, reduce el recorrido.
+          </div>
+          <div class="sets-tracker">
+            <div class="set-checkbox"><input type="checkbox" id="d3e4s1" onchange="updateStats()"><label for="d3e4s1">S1</label></div>
+            <div class="set-checkbox"><input type="checkbox" id="d3e4s2" onchange="updateStats()"><label for="d3e4s2">S2</label></div>
+            <div class="set-checkbox"><input type="checkbox" id="d3e4s3" onchange="updateStats()"><label for="d3e4s3">S3</label></div>
+          </div>
+        </div>
+
+        <div class="exercise-card">
+          <div class="exercise-header">
+            <span class="exercise-title">5. Press francés</span>
+          </div>
+          <div class="exercise-specs">
+            <span class="spec">3 series</span>
+            <span class="spec">8–10 reps</span>
+            <span class="spec">Descanso: 2 min</span>
+          </div>
+          <div class="exercise-details">
+            Tumbado, con los codos apuntando al techo. Flexiona solo los codos para bajar la barra hacia la frente y extiende sin abrirlos hacia los lados.
+          </div>
+          <div class="sets-tracker">
+            <div class="set-checkbox"><input type="checkbox" id="d3e5s1" onchange="updateStats()"><label for="d3e5s1">S1</label></div>
+            <div class="set-checkbox"><input type="checkbox" id="d3e5s2" onchange="updateStats()"><label for="d3e5s2">S2</label></div>
+            <div class="set-checkbox"><input type="checkbox" id="d3e5s3" onchange="updateStats()"><label for="d3e5s3">S3</label></div>
+          </div>
+        </div>
+
+        <div class="exercise-card">
+          <div class="exercise-header">
+            <span class="exercise-title">6. Extensión de tríceps en polea alta</span>
+          </div>
+          <div class="exercise-specs">
+            <span class="spec">3 series</span>
+            <span class="spec">8–10 reps</span>
+            <span class="spec">Descanso: 2 min</span>
+          </div>
+          <div class="exercise-details">
+            Codos pegados al cuerpo y fijos. Extiende los brazos hacia abajo hasta bloquear suavemente y vuelve controlado sin que los codos se adelanten.
+          </div>
+          <div class="sets-tracker">
+            <div class="set-checkbox"><input type="checkbox" id="d3e6s1" onchange="updateStats()"><label for="d3e6s1">S1</label></div>
+            <div class="set-checkbox"><input type="checkbox" id="d3e6s2" onchange="updateStats()"><label for="d3e6s2">S2</label></div>
+            <div class="set-checkbox"><input type="checkbox" id="d3e6s3" onchange="updateStats()"><label for="d3e6s3">S3</label></div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- RESET -->
+
+    <div class="reset-wrap">
+      <button class="reset-btn" type="button" onclick="resetProgress()">
+        🔄 Reiniciar progreso
+      </button>
+    </div>
+
+  </div>
+
+
+  <script>
+
+    const STORAGE_KEY = 'threeDayWorkoutProgressV1';
+    const DAY_KEY = 'threeDayWorkoutActiveDay';
+
+    function activePanel() {
+      return document.querySelector('.day-panel:not([hidden])');
+    }
+
+
+    // Las estadísticas se calculan solo con las series del día visible
+    function updateStats() {
+
+      const panel = activePanel();
+      const total = panel.querySelectorAll('input[type="checkbox"]').length;
+      const completed = panel.querySelectorAll('input[type="checkbox"]:checked').length;
+
+      const percentage =
+        total > 0
+          ? Math.round((completed / total) * 100)
+          : 0;
+
+      document.getElementById('completedSets').textContent = completed;
+      document.getElementById('totalSets').textContent = total;
+      document.getElementById('progress').textContent = percentage + '%';
+
+      saveProgress();
+    }
+
+
+    function saveProgress() {
+
+      const progress = {};
+
+      document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        progress[cb.id] = cb.checked;
+      });
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+      } catch (e) {
+        console.log('No se pudo guardar el progreso.');
+      }
+    }
+
+
+    function loadProgress() {
+
+      try {
+
+        const saved = localStorage.getItem(STORAGE_KEY);
+
+        if (saved) {
+          const progress = JSON.parse(saved);
+          Object.keys(progress).forEach(id => {
+            const checkbox = document.getElementById(id);
+            if (checkbox) {
+              checkbox.checked = progress[id];
+            }
+          });
+        }
+
+        const savedDay = localStorage.getItem(DAY_KEY);
+        if (savedDay) {
+          selectDay(savedDay, false);
+        }
+
+      } catch (e) {
+
+        console.log('No se pudo cargar el progreso.');
+
+      }
+
+      updateStats();
+    }
+
+
+    // Reinicia solo las series del día visible
+    function resetProgress() {
+
+      const day = activePanel().id.replace('panel-d', '');
+
+      if (
+        confirm(
+          '¿Estás seguro de que quieres reiniciar el progreso del Día ' + day + '?'
+        )
+      ) {
+
+        activePanel().querySelectorAll('input[type="checkbox"]').forEach(cb => {
+          cb.checked = false;
+        });
+
+        updateStats();
+      }
+    }
+
+
+    /* DAY TABS */
+
+    const tabs = Array.from(document.querySelectorAll('.day-tab'));
+
+    function selectDay(day, focus) {
+
+      const tab = document.getElementById('tab-d' + day);
+      if (!tab) return;
+
+      tabs.forEach(t => {
+        const selected = t === tab;
+        t.setAttribute('aria-selected', selected);
+        t.tabIndex = selected ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')).hidden = !selected;
+      });
+
+      if (focus) tab.focus();
+
+      try {
+        localStorage.setItem(DAY_KEY, day);
+      } catch (e) {}
+    }
+
+    tabs.forEach((tab, i) => {
+
+      tab.addEventListener('click', () => {
+        selectDay(tab.dataset.day, false);
+        updateStats();
+      });
+
+      // Flechas izquierda/derecha para moverse entre pestañas con el teclado
+      tab.addEventListener('keydown', e => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        e.preventDefault();
+        const next = (i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+        selectDay(tabs[next].dataset.day, true);
+        updateStats();
+      });
+
+    });
+
+
+    window.addEventListener('load', loadProgress);
+
+
+    /* TIMER */
+
+    (function () {
+
+      const timerEl = document.getElementById('timer');
+      const display = document.getElementById('timerDisplay');
+      const toggleBtn = document.getElementById('timerToggle');
+      const resetBtn = document.getElementById('timerReset');
+
+      let elapsed = 0;       // ms acumulados en pausas anteriores
+      let startedAt = null;  // marca de inicio del tramo en curso
+      let intervalId = null;
+
+      const pad = n => String(n).padStart(2, '0');
+
+      function render() {
+        const ms = elapsed + (startedAt ? Date.now() - startedAt : 0);
+        const total = Math.floor(ms / 1000);
+        const h = Math.floor(total / 3600);
+        const m = Math.floor((total % 3600) / 60);
+        const s = total % 60;
+        display.textContent = pad(h) + ':' + pad(m) + ':' + pad(s);
+      }
+
+      function setRunningUI(running) {
+        timerEl.classList.toggle('is-running', running);
+        toggleBtn.setAttribute('aria-label', running ? 'Pausar cronómetro' : 'Iniciar cronómetro');
+        toggleBtn.title = running ? 'Pausar' : 'Iniciar';
+      }
+
+      function start() {
+        startedAt = Date.now();
+        intervalId = setInterval(render, 250);
+        setRunningUI(true);
+      }
+
+      function pause() {
+        elapsed += Date.now() - startedAt;
+        startedAt = null;
+        clearInterval(intervalId);
+        intervalId = null;
+        render();
+        setRunningUI(false);
+      }
+
+      function reset() {
+        clearInterval(intervalId);
+        intervalId = null;
+        startedAt = null;
+        elapsed = 0;
+        render();
+        setRunningUI(false);
+      }
+
+      toggleBtn.addEventListener('click', () => (startedAt ? pause() : start()));
+      resetBtn.addEventListener('click', reset);
+
+      // Detecta cuándo la caja queda fija arriba para darle sombra
+      const sentinel = document.getElementById('timerSentinel');
+      if ('IntersectionObserver' in window && sentinel) {
+        const top = parseInt(getComputedStyle(timerEl).top, 10) || 0;
+        new IntersectionObserver(([entry]) => {
+          timerEl.classList.toggle('is-stuck', !entry.isIntersecting && entry.boundingClientRect.top < top + 1);
+        }, { rootMargin: `-${top + 1}px 0px 0px 0px`, threshold: 0 }).observe(sentinel);
+      }
+
+    })();
+
+  </script>
+
+</body>
+</html>

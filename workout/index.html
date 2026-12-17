@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rutinas de entrenamiento</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #111318;
+      --surface: #1a1d24;
+      --surface-2: #222630;
+      --border: #303541;
+      --text: #f1f3f5;
+      --text-muted: #9da3ae;
+      --accent: #7c8cff;
+      --accent-dark: #626fd6;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+    }
+
+    h1 {
+      color: var(--accent);
+      font-size: 1.4em;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .routines {
+      display: grid;
+      gap: 12px;
+    }
+
+    .routine-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 1.1em;
+      font-weight: 600;
+      transition: background 0.2s, border-color 0.2s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .routine-btn:hover {
+      background: var(--surface-2);
+      border-color: var(--accent);
+    }
+
+    .routine-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .routine-btn small {
+      display: block;
+      color: var(--text-muted);
+      font-size: 0.75em;
+      font-weight: 400;
+      margin-top: 2px;
+    }
+
+    .routine-btn svg {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      fill: var(--accent);
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="container">
+
+    <h1>Rutinas de entrenamiento</h1>
+
+    <nav class="routines" aria-label="Rutinas">
+
+      <a class="routine-btn" href="rutina-full-body.html">
+        <span>
+          Rutina full-body
+          <small>9 ejercicios · cuerpo completo</small>
+        </span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 5.4a1 1 0 0 1 1.4 0l6 6a1 1 0 0 1 0 1.4l-6 6a1 1 0 1 1-1.4-1.4L13.9 12 8.6 6.8a1 1 0 0 1 0-1.4z"/></svg>
+      </a>
+
+      <a class="routine-btn" href="rutina-3-dias.html">
+        <span>
+          Rutina de tres días
+          <small>Pectoral–bíceps · hombro–pierna · espalda–tríceps</small>
+        </span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 5.4a1 1 0 0 1 1.4 0l6 6a1 1 0 0 1 0 1.4l-6 6a1 1 0 1 1-1.4-1.4L13.9 12 8.6 6.8a1 1 0 0 1 0-1.4z"/></svg>
+      </a>
+
+    </nav>
+
+  </main>
+
+</body>
+</html>
