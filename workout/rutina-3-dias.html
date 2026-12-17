@@ -251,7 +251,7 @@
 
     .day-tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
       margin-bottom: 20px;
     }
@@ -268,7 +268,10 @@
       flex-direction: column;
       align-items: center;
       gap: 2px;
+      min-width: 0;
       transition: background 0.2s, border-color 0.2s, color 0.2s;
+      -webkit-user-select: none;
+      user-select: none;
       -webkit-tap-highlight-color: transparent;
       touch-action: manipulation;
     }
@@ -280,6 +283,10 @@
 
     .day-tab-muscles {
       font-size: 0.78em;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .day-tab:hover {
@@ -478,6 +485,21 @@
     /* RESPONSIVE */
 
     @media (max-width: 600px) {
+      /* Pestañas más compactas para que "Espalda · Tríceps" quepa en una línea */
+      .day-tabs {
+        gap: 6px;
+      }
+
+      .day-tab {
+        padding: 8px 4px;
+        border-radius: 10px;
+      }
+
+      .day-tab-muscles {
+        font-size: clamp(0.66em, 3.1vw, 0.78em);
+        letter-spacing: -0.01em;
+      }
+
       body {
         padding: 12px;
       }
