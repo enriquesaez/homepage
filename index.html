@@ -19,6 +19,21 @@
             document.documentElement.classList.toggle('light', !dark);
         })();
     </script>
+    <script>
+        // Idioma: ?lang=es|en en la URL > elección guardada > idioma del navegador.
+        (function () {
+            let lang = null;
+            try {
+                const param = new URLSearchParams(location.search).get('lang');
+                lang = (param === 'es' || param === 'en') ? param : localStorage.getItem('lang');
+            } catch (e) {}
+            if (lang !== 'es' && lang !== 'en') {
+                const nav = (navigator.languages && navigator.languages[0]) || navigator.language || 'en';
+                lang = nav.toLowerCase().startsWith('es') ? 'es' : 'en';
+            }
+            document.documentElement.lang = lang;
+        })();
+    </script>
     <script id="tailwind-config">
         // Every palette token resolves to a CSS variable (defined per theme in <style>), so opacity modifiers keep working.
         const themeColors = Object.fromEntries([
@@ -240,6 +255,42 @@
         @media (prefers-reduced-motion: reduce) {
             .theme-switch__thumb, .theme-switch__btn { transition: none; }
         }
+        /* Language switch (ES / ENG) */
+        .lang-switch {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            padding: 3px;
+            border-radius: 9999px;
+            background: rgb(var(--c-surface-container));
+            border: 1px solid rgb(var(--c-outline-variant) / 0.25);
+        }
+        .lang-switch__btn {
+            height: 32px;
+            min-width: 32px;
+            padding: 0 8px;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            color: rgb(var(--c-outline));
+            transition: color 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        .lang-switch__btn:hover { color: rgb(var(--c-on-surface)); }
+        .lang-switch__btn:focus-visible { outline: 2px solid rgb(var(--c-primary)); outline-offset: 2px; }
+        .lang-switch__btn[aria-pressed="true"] {
+            color: rgb(var(--c-on-surface));
+            background: rgb(var(--c-surface-container-lowest));
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+        }
+        html.dark .lang-switch__btn[aria-pressed="true"] { background: rgb(var(--c-surface-bright)); }
+        @media (max-width: 767px) {
+            .theme-switch__thumb, .theme-switch__btn { width: 30px; height: 30px; }
+            html.dark .theme-switch__thumb { transform: translateX(30px); }
+            .lang-switch__btn { height: 30px; min-width: 30px; padding: 0 5px; font-size: 11px; }
+        }
         .glass-nav {
             background: rgba(255, 255, 255, 0.7);
             backdrop-filter: blur(20px);
@@ -320,13 +371,13 @@
 <body class="selection:bg-primary-container selection:text-on-primary-container">
     <!-- Lightbox Gallery Modal -->
     <div class="lightbox-backdrop fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-2xl px-6" id="lightbox">
-        <button class="absolute top-8 right-8 text-white/70 hover:text-white transition-colors duration-200" id="close-lightbox">
+        <button class="absolute top-8 right-8 text-white/70 hover:text-white transition-colors duration-200" id="close-lightbox" type="button" aria-label="Close" data-i18n-attr="aria-label:lightbox.close">
             <span class="material-symbols-outlined text-4xl">close</span>
         </button>
-        <button class="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 text-white/50 hover:text-white transition-all duration-200 hover:scale-110" id="prev-project">
+        <button class="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 text-white/50 hover:text-white transition-all duration-200 hover:scale-110" id="prev-project" type="button" aria-label="Previous project" data-i18n-attr="aria-label:lightbox.prev">
             <span class="material-symbols-outlined text-5xl">chevron_left</span>
         </button>
-        <button class="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 text-white/50 hover:text-white transition-all duration-200 hover:scale-110" id="next-project">
+        <button class="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 text-white/50 hover:text-white transition-all duration-200 hover:scale-110" id="next-project" type="button" aria-label="Next project" data-i18n-attr="aria-label:lightbox.next">
             <span class="material-symbols-outlined text-5xl">chevron_right</span>
         </button>
         <div class="lightbox-content max-w-6xl w-full flex flex-col items-center">
@@ -340,21 +391,27 @@
         </div>
     </div>
     <!-- Top Navigation Bar -->
-    <header class="fixed top-0 left-0 right-0 z-50 flex justify-center w-full px-4">
-        <nav class="bg-white/70 dark:bg-zinc-900/70 backdrop-blur-xl rounded-full mt-6 mx-auto w-fit px-5 md:px-8 py-2 md:py-2.5 shadow-[0_20px_40px_rgba(45,51,56,0.06)] flex items-center gap-4 md:gap-10 border border-outline-variant/10">
-            <a class="text-xl font-semibold tracking-tighter text-zinc-900 dark:text-zinc-100" href="#">Enrique Sáez</a>
-            <div class="flex items-center gap-4 md:gap-8">
-                <a class="text-zinc-900 dark:text-zinc-100 font-medium font-['Inter'] tracking-tight transition-colors duration-300" href="#selected-work">Selected Work</a>
-                <a class="text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 font-['Inter'] tracking-tight transition-colors duration-300" href="#toolkit-expertise">Toolkit &amp; Expertise</a>
+    <header class="fixed top-0 left-0 right-0 z-50 flex justify-center w-full px-2 md:px-4">
+        <nav class="bg-white/70 dark:bg-zinc-900/70 backdrop-blur-xl rounded-full mt-6 mx-auto w-fit px-3 md:px-8 py-2 md:py-2.5 shadow-[0_20px_40px_rgba(45,51,56,0.06)] flex items-center gap-2.5 md:gap-10 border border-outline-variant/10">
+            <a class="text-base md:text-xl leading-tight font-semibold tracking-tighter text-[rgb(185_185_185)]" href="#">Enrique Sáez</a>
+            <div class="flex items-center gap-2.5 md:gap-8">
+                <a class="text-sm md:text-base text-zinc-900 dark:text-zinc-100 font-medium font-['Inter'] tracking-tight transition-colors duration-300" href="#selected-work"><span class="hidden lg:inline" data-i18n="nav.work">Selected Work</span><span class="lg:hidden" data-i18n="nav.workShort">Work</span></a>
+                <a class="text-sm md:text-base text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 font-['Inter'] tracking-tight transition-colors duration-300" href="#toolkit-expertise"><span class="hidden lg:inline" data-i18n="nav.toolkit">Toolkit &amp; Expertise</span><span class="lg:hidden" data-i18n="nav.toolkitShort">Toolkit</span></a>
             </div>
-            <div aria-label="Color theme" class="theme-switch" role="group">
+            <div class="flex items-center gap-1.5 md:gap-2">
+            <div aria-label="Color theme" class="theme-switch" role="group" data-i18n-attr="aria-label:theme.group">
                 <span aria-hidden="true" class="theme-switch__thumb"></span>
-                <button aria-label="Light theme" aria-pressed="true" class="theme-switch__btn" data-theme-value="light" title="Light theme" type="button">
+                <button aria-label="Light theme" aria-pressed="true" class="theme-switch__btn" data-theme-value="light" title="Light theme" type="button" data-i18n-attr="aria-label:theme.light;title:theme.light">
                     <span class="material-symbols-outlined text-[20px]">light_mode</span>
                 </button>
-                <button aria-label="Dark theme" aria-pressed="false" class="theme-switch__btn" data-theme-value="dark" title="Dark theme" type="button">
+                <button aria-label="Dark theme" aria-pressed="false" class="theme-switch__btn" data-theme-value="dark" title="Dark theme" type="button" data-i18n-attr="aria-label:theme.dark;title:theme.dark">
                     <span class="material-symbols-outlined text-[20px]">dark_mode</span>
                 </button>
+            </div>
+            <div aria-label="Language" class="lang-switch" role="group" data-i18n-attr="aria-label:lang.group">
+                <button aria-pressed="false" class="lang-switch__btn" data-lang-value="es" lang="es" title="Español" type="button">ES</button>
+                <button aria-pressed="true" class="lang-switch__btn" data-lang-value="en" lang="en" title="English" type="button">ENG</button>
+            </div>
             </div>
         </nav>
     </header>
@@ -362,14 +419,14 @@
         <!-- Hero Section -->
         <section class="pt-36 pb-16 px-6">
             <div class="max-w-5xl mx-auto text-center">
-                <h1 class="text-[2.2em] md:text-[2.8em] lg:text-[3.6em] font-semibold leading-[1.2] tracking-tight text-on-surface text-balance mb-8">Hi, I'm a UX architect who still writes the CSS</h1>
-                <p class="text-[1.2rem] leading-[1.6rem] text-balance text-on-surface-variant max-w-4xl mx-auto mb-12 font-light">Senior UX Architect &amp; Front-End Developer with 20 years of experience building design systems and the interfaces that run on them. Based in Madrid.</p>
+                <h1 class="text-[1.5em] md:text-[2.8em] lg:text-[3.6em] font-semibold leading-[1.2] tracking-tight text-on-surface text-balance mb-[0.6rem] md:mb-8" data-i18n="hero.title">Hi, I'm a UX/UI Developer: I design the interface and I write its CSS</h1>
+                <p class="text-[1rem] md:text-[1.2rem] leading-[1.6rem] text-balance text-on-surface-variant max-w-4xl mx-auto mb-4 md:mb-12 font-light" data-i18n="hero.intro">Design systems specialist, from Figma to production code</p>
                 <div class="flex flex-wrap justify-center gap-4">
-                    <a class="px-8 py-4 bg-primary text-on-primary rounded-full font-medium hover:bg-primary-dim transition-all duration-300 shadow-lg shadow-primary/10" href="#selected-work">View Projects</a>
-                    <a class="px-8 py-4 bg-surface-container text-on-surface rounded-full font-medium hover:bg-surface-container-high transition-all duration-300" href="https://enriquesaez.github.io/homepage/cv/cv_enrique_ux_eng_oc.pdf" target="_blank">Download Resume [pdf]</a>
+                    <a class="px-8 py-4 bg-primary text-on-primary rounded-full font-medium hover:bg-primary-dim transition-all duration-300 shadow-lg shadow-primary/10" href="#selected-work" data-i18n="hero.viewProjects">View Projects</a>
+                    <a class="px-8 py-4 bg-surface-container text-on-surface rounded-full font-medium hover:bg-surface-container-high transition-all duration-300" href="https://enriquesaez.github.io/homepage/cv/cv_enrique_ux_eng_oc.pdf" target="_blank" data-i18n="hero.resume" data-i18n-attr="href:hero.resumeHref">Download Resume [pdf]</a>
                 </div>
-                <div class="mt-16 w-full max-w-4xl mx-auto">
-                    <video class="w-full aspect-video object-cover rounded-xl bg-surface-container shadow-[0_20px_40px_rgba(45,51,56,0.06)]" controls playsinline preload="metadata" poster="images/portada-linkedin.png" aria-label="Enrique Sáez presentation video">
+                <div class="mt-8 md:mt-16 w-full max-w-4xl mx-auto">
+                    <video class="w-full aspect-video object-cover rounded-xl bg-surface-container shadow-[0_20px_40px_rgba(45,51,56,0.06)]" controls playsinline preload="metadata" poster="images/portada-linkedin.png" aria-label="Enrique Sáez presentation video" data-i18n-attr="aria-label:hero.video">
                         <source src="assets/video/enrique_saez_presentacion_hyperframes.mp4" type="video/mp4">
                         Your browser does not support HTML5 video. <a href="assets/video/enrique_saez_presentacion_hyperframes.mp4">Download the video</a>.
                     </video>
@@ -382,8 +439,8 @@
                 <div class="bg-surface-container-lowest p-12 md:p-20 rounded-xl shadow-[0_20px_40px_rgba(45,51,56,0.04)]">
                     <div class="grid md:grid-cols-2 gap-16 items-center">
                         <div>
-                            <h2 class="text-3xl md:text-4xl font-semibold mb-6 tracking-tight">Design Systems & Frontend Engineering</h2>
-                            <p class="text-lg text-on-surface-variant leading-relaxed mb-8">
+                            <h2 class="text-3xl md:text-4xl font-semibold mb-6 tracking-tight" data-i18n="about.title">Design Systems &amp; Frontend Engineering</h2>
+                            <p class="text-lg text-on-surface-variant leading-relaxed mb-8" data-i18n="about.text">
                                 I close the gap between design and production. With years of experience building digital interfaces for brands like BBVA, RTVE and Inditex, I combine a designer's eye with a developer's rigour — from Figma components to maintainable, scalable code.
                             </p>
                             <div class="space-y-6">
@@ -392,8 +449,8 @@
                                         <span class="material-symbols-outlined">architecture</span>
                                     </div>
                                     <div>
-                                        <h3 class="font-semibold text-lg">Design Systems</h3>
-                                        <p class="text-sm text-on-surface-variant">Component libraries and design token architecture connecting Figma to production HTML, SCSS and Angular.</p>
+                                        <h3 class="font-semibold text-lg" data-i18n="about.ds.title">Design Systems</h3>
+                                        <p class="text-sm text-on-surface-variant" data-i18n="about.ds.text">Component libraries and design token architecture connecting Figma to production HTML, SCSS and Angular.</p>
                                     </div>
                                 </div>
                                 <div class="flex items-start gap-4">
@@ -401,8 +458,8 @@
                                         <span class="material-symbols-outlined">integration_instructions</span>
                                     </div>
                                     <div>
-                                        <h3 class="font-semibold text-lg">Frontend Stack</h3>
-                                        <p class="text-sm text-on-surface-variant">HTML5, SCSS, Tailwind CSS, AngularJS, PUG/JADE and Git — pixel-perfect interfaces built for performance and accessibility.</p>
+                                        <h3 class="font-semibold text-lg" data-i18n="about.stack.title">Frontend Stack</h3>
+                                        <p class="text-sm text-on-surface-variant" data-i18n="about.stack.text">HTML5, SCSS, Tailwind CSS, AngularJS, PUG/JADE and Git — pixel-perfect interfaces built for performance and accessibility.</p>
                                     </div>
                                 </div>
                                 <div class="flex items-start gap-4">
@@ -410,14 +467,14 @@
                                         <span class="material-symbols-outlined">design_services</span>
                                     </div>
                                     <div>
-                                        <h3 class="font-semibold text-lg">UI/UX Design</h3>
-                                        <p class="text-sm text-on-surface-variant">User-centred design with Figma, Sketch and Adobe CC — from wireframes and prototypes to visual brand identity.</p>
+                                        <h3 class="font-semibold text-lg" data-i18n="about.uiux.title">UI/UX Design</h3>
+                                        <p class="text-sm text-on-surface-variant" data-i18n="about.uiux.text">User-centred design with Figma, Sketch and Adobe CC — from wireframes and prototypes to visual brand identity.</p>
                                     </div>
                                 </div>
                             </div>
                         </div>
                         <div class="relative h-[400px] md:h-[500px] rounded-lg overflow-hidden bg-surface-container">
-                            <img alt="CoreTalent UI Design project" class="w-full h-full object-cover" src="assets/css/images/coretalent.png" />
+                            <img alt="CoreTalent UI Design project" data-i18n-attr="alt:about.imgAlt" class="w-full h-full object-cover" src="assets/css/images/coretalent.png" />
                         </div>
                     </div>
                 </div>
@@ -428,58 +485,58 @@
             <div class="max-w-7xl mx-auto">
                 <div class="flex justify-between items-end mb-16">
                     <div>
-                        <h2 class="text-4xl font-semibold tracking-tight mb-4">Selected Work</h2>
-                        <p class="text-on-surface-variant text-lg">A curated selection of design and engineering projects.</p>
+                        <h2 class="text-4xl font-semibold tracking-tight mb-4" data-i18n="work.title">Selected Work</h2>
+                        <p class="text-on-surface-variant text-lg" data-i18n="work.intro">A curated selection of design and engineering projects.</p>
                     </div>
                 </div>
                 <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8" id="projects-container">
                     <!-- Project 1: Inercya Design System - Components -->
                     <div class="project-card group flex flex-col border rounded-[20px] overflow-hidden transition-all duration-500 ease-in-out cursor-pointer" data-index="0">
                         <div class="aspect-[4/3] overflow-hidden bg-white">
-                            <img alt="Inercya Design System Components" class="w-full h-full object-contain p-6 group-hover:scale-105 transition-transform duration-700" data-category="Design System • Figma" src="assets/css/images/figma-components.png" />
+                            <img alt="Inercya Design System Components" data-i18n-attr="alt:p0.alt" class="w-full h-full object-contain p-6 group-hover:scale-105 transition-transform duration-700" data-category="Design System • Figma" src="assets/css/images/figma-components.png" />
                         </div>
                         <div class="p-8 flex flex-col flex-1">
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-outline mb-2 block">Design System • Figma</span>
-                            <h3 class="text-xl font-semibold mb-2">Inercya Design System — Components</h3>
-                            <p class="text-on-surface-variant text-sm leading-relaxed mb-4">Component library — buttons, forms and tables — built with Figma.</p>
-                            <a class="card-cta" aria-label="View in Figma: Inercya Design System — Components (opens in a new tab)" href="https://www.figma.com/design/r3JFLhF3Ka3xH86jFMlVo1/Components?node-id=0-1&p=f" onclick="event.stopPropagation()" target="_blank">View in Figma <span aria-hidden="true" class="material-symbols-outlined">arrow_outward</span></a>
+                            <span class="project-cat text-[10px] uppercase tracking-widest font-bold text-outline mb-2 block" data-i18n="p0.cat">Design System • Figma</span>
+                            <h3 class="text-xl font-semibold mb-2" data-i18n="p0.title">Inercya Design System — Components</h3>
+                            <p class="text-on-surface-variant text-sm leading-relaxed mb-4" data-i18n="p0.desc">Component library — buttons, forms and tables — built with Figma.</p>
+                            <a class="card-cta" aria-label="View in Figma: Inercya Design System — Components (opens in a new tab)" href="https://www.figma.com/design/r3JFLhF3Ka3xH86jFMlVo1/Components?node-id=0-1&p=f" onclick="event.stopPropagation()" target="_blank"><span data-i18n="cta.figma">View in Figma</span> <span aria-hidden="true" class="material-symbols-outlined">arrow_outward</span></a>
                         </div>
                     </div>
                     <!-- Project 2: Inercya Design System - Base Components -->
                     <div class="project-card group flex flex-col border rounded-[20px] overflow-hidden transition-all duration-500 ease-in-out cursor-pointer" data-index="1">
                         <div class="aspect-[4/3] overflow-hidden bg-white">
-                            <img alt="Inercya Design System Base Components" class="w-full h-full object-contain p-6 group-hover:scale-105 transition-transform duration-700" data-category="Design System • Figma" src="assets/css/images/figma-base-components.png" />
+                            <img alt="Inercya Design System Base Components" data-i18n-attr="alt:p1.alt" class="w-full h-full object-contain p-6 group-hover:scale-105 transition-transform duration-700" data-category="Design System • Figma" src="assets/css/images/figma-base-components.png" />
                         </div>
                         <div class="p-8 flex flex-col flex-1">
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-outline mb-2 block">Design System • Figma</span>
-                            <h3 class="text-xl font-semibold mb-2">Inercya Design System — Base Components</h3>
-                            <p class="text-on-surface-variant text-sm leading-relaxed mb-4">Foundational primitives — text, box, stack, surface, icon — built with Figma.</p>
-                            <a class="card-cta" aria-label="View in Figma: Inercya Design System — Base Components (opens in a new tab)" href="https://www.figma.com/design/FoAe2DbcFTWDExjw2DIeN0/Base-Components?node-id=0-1&p=f" onclick="event.stopPropagation()" target="_blank">View in Figma <span aria-hidden="true" class="material-symbols-outlined">arrow_outward</span></a>
+                            <span class="project-cat text-[10px] uppercase tracking-widest font-bold text-outline mb-2 block" data-i18n="p1.cat">Design System • Figma</span>
+                            <h3 class="text-xl font-semibold mb-2" data-i18n="p1.title">Inercya Design System — Base Components</h3>
+                            <p class="text-on-surface-variant text-sm leading-relaxed mb-4" data-i18n="p1.desc">Foundational primitives — text, box, stack, surface, icon — built with Figma.</p>
+                            <a class="card-cta" aria-label="View in Figma: Inercya Design System — Base Components (opens in a new tab)" href="https://www.figma.com/design/FoAe2DbcFTWDExjw2DIeN0/Base-Components?node-id=0-1&p=f" onclick="event.stopPropagation()" target="_blank"><span data-i18n="cta.figma">View in Figma</span> <span aria-hidden="true" class="material-symbols-outlined">arrow_outward</span></a>
                         </div>
                     </div>
                     <!-- Project 3: CoreTalent -->
                     <div class="project-card group flex flex-col border rounded-[20px] overflow-hidden transition-all duration-500 ease-in-out cursor-pointer" data-index="2">
                         <div class="aspect-[4/3] overflow-hidden bg-surface-container">
-                            <img alt="CoreTalent UI Design" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-category="UI/UX Design • Figma" src="assets/css/images/coretalent.png" />
+                            <img alt="CoreTalent UI Design" data-i18n-attr="alt:p2.alt" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-category="UI/UX Design • Figma" src="assets/css/images/coretalent.png" />
                         </div>
                         <div class="p-8 flex flex-col flex-1">
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-outline mb-2 block">UI/UX Design • Figma</span>
-                            <h3 class="text-xl font-semibold mb-2">CoreTalent — User Interface Design</h3>
-                            <p class="text-on-surface-variant text-sm leading-relaxed mb-4">High-fidelity interface design with interactive prototype.</p>
+                            <span class="project-cat text-[10px] uppercase tracking-widest font-bold text-outline mb-2 block" data-i18n="p2.cat">UI/UX Design • Figma</span>
+                            <h3 class="text-xl font-semibold mb-2" data-i18n="p2.title">CoreTalent — User Interface Design</h3>
+                            <p class="text-on-surface-variant text-sm leading-relaxed mb-4" data-i18n="p2.desc">High-fidelity interface design with interactive prototype.</p>
                             <a class="card-cta" aria-label="View Prototype: CoreTalent — User Interface Design (opens in a new tab)" href="https://www.figma.com/proto/vO8sDyBOIEuenJqakd6KJR/Core-Talent?node-id=3847-14517&p=f&t=jSVIH2Hh1ee9ZxGs-1&scaling=min-zoom&content-scaling=fixed&page-id=3847%3A2477" onclick="event.stopPropagation()"
-                            target="_blank">View Prototype <span aria-hidden="true" class="material-symbols-outlined">arrow_outward</span></a>
+                            target="_blank"><span data-i18n="cta.prototype">View Prototype</span> <span aria-hidden="true" class="material-symbols-outlined">arrow_outward</span></a>
                         </div>
                     </div>
                     <!-- Project 4: InsudPharma -->
                     <div class="project-card group flex flex-col border rounded-[20px] overflow-hidden transition-all duration-500 ease-in-out cursor-pointer" data-index="3">
                         <div class="aspect-[4/3] overflow-hidden bg-surface-container">
-                            <img alt="InsudPharma Angular Development" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-category="Web Development • Angular" src="assets/css/images/InsudPharma.png" />
+                            <img alt="InsudPharma Angular Development" data-i18n-attr="alt:p3.alt" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-category="Web Development • Angular" src="assets/css/images/InsudPharma.png" />
                         </div>
                         <div class="p-8 flex flex-col flex-1">
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-outline mb-2 block">Web Development • Angular</span>
+                            <span class="project-cat text-[10px] uppercase tracking-widest font-bold text-outline mb-2 block" data-i18n="p3.cat">Web Development • Angular</span>
                             <h3 class="text-xl font-semibold mb-2">InsudPharma</h3>
-                            <p class="text-on-surface-variant text-sm leading-relaxed mb-4">Corporate web development built with HTML5 &amp; AngularJS.</p>
-                            <button class="card-cta" aria-label="View Case Study: InsudPharma" type="button">View Case Study <span aria-hidden="true" class="material-symbols-outlined">arrow_forward</span></button>
+                            <p class="text-on-surface-variant text-sm leading-relaxed mb-4" data-i18n="p3.desc">Corporate web development built with HTML5 &amp; AngularJS.</p>
+                            <button class="card-cta" aria-label="View Case Study: InsudPharma" type="button"><span data-i18n="cta.case">View Case Study</span> <span aria-hidden="true" class="material-symbols-outlined">arrow_forward</span></button>
                         </div>
                     </div>
                     <!-- Project 5: RTVE -->
@@ -488,23 +545,23 @@
                             <img alt="RTVE VerificarTVE" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-category="Media • UX Design" src="images/verificartve.jpg" />
                         </div>
                         <div class="p-8 flex flex-col flex-1">
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-outline mb-2 block">Media • UX Design</span>
+                            <span class="project-cat text-[10px] uppercase tracking-widest font-bold text-outline mb-2 block" data-i18n="p4.cat">Media • UX Design</span>
                             <h3 class="text-xl font-semibold mb-2">RTVE — VerificarTVE</h3>
-                            <p class="text-on-surface-variant text-sm leading-relaxed mb-4">Web development &amp; UX design for the national broadcaster.</p>
-                            <a class="card-cta" aria-label="View Online: RTVE — VerificarTVE (opens in a new tab)" href="https://www.rtve.es/noticias/verificartve/herramientas-de-verificacion/avanzadas/" onclick="event.stopPropagation()" target="_blank">View Online <span aria-hidden="true" class="material-symbols-outlined">arrow_outward</span></a>
+                            <p class="text-on-surface-variant text-sm leading-relaxed mb-4" data-i18n="p4.desc">Web development &amp; UX design for the national broadcaster.</p>
+                            <a class="card-cta" aria-label="View Online: RTVE — VerificarTVE (opens in a new tab)" href="https://www.rtve.es/noticias/verificartve/herramientas-de-verificacion/avanzadas/" onclick="event.stopPropagation()" target="_blank"><span data-i18n="cta.online">View Online</span> <span aria-hidden="true" class="material-symbols-outlined">arrow_outward</span></a>
                         </div>
                     </div>
                     <!-- Project 6: Chameleon -->
                     <div class="project-card group flex flex-col border rounded-[20px] overflow-hidden transition-all duration-500 ease-in-out cursor-pointer" data-index="5">
                         <div class="aspect-[4/3] overflow-hidden bg-surface-container">
-                            <img alt="Web Development HTML5 SASS" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-category="Frontend • HTML5 &amp; SASS" src="https://imgproxy.domestika.org/unsafe/w:820/dpr:1/plain/src://content-items/009/432/989/image_processing20210914-8202-5br4r7-original.png"
+                            <img alt="Web Development HTML5 SASS" data-i18n-attr="alt:p5.alt" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-category="Frontend • HTML5 &amp; SASS" src="https://imgproxy.domestika.org/unsafe/w:820/dpr:1/plain/src://content-items/009/432/989/image_processing20210914-8202-5br4r7-original.png"
                             />
                         </div>
                         <div class="p-8 flex flex-col flex-1">
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-outline mb-2 block">Frontend • HTML5 &amp; SASS</span>
-                            <h3 class="text-xl font-semibold mb-2">Web Development</h3>
-                            <p class="text-on-surface-variant text-sm leading-relaxed mb-4">Responsive web project built with HTML5, SASS and assets pipeline.</p>
-                            <a class="card-cta" aria-label="View Online: Web Development (opens in a new tab)" href="https://enriquesaez.github.io/chameleon/src/compiled/index.html" onclick="event.stopPropagation()" target="_blank">View Online <span aria-hidden="true" class="material-symbols-outlined">arrow_outward</span></a>
+                            <span class="project-cat text-[10px] uppercase tracking-widest font-bold text-outline mb-2 block">Frontend • HTML5 &amp; SASS</span>
+                            <h3 class="text-xl font-semibold mb-2" data-i18n="p5.title">Web Development</h3>
+                            <p class="text-on-surface-variant text-sm leading-relaxed mb-4" data-i18n="p5.desc">Responsive web project built with HTML5, SASS and assets pipeline.</p>
+                            <a class="card-cta" aria-label="View Online: Web Development (opens in a new tab)" href="https://enriquesaez.github.io/chameleon/src/compiled/index.html" onclick="event.stopPropagation()" target="_blank"><span data-i18n="cta.online">View Online</span> <span aria-hidden="true" class="material-symbols-outlined">arrow_outward</span></a>
                         </div>
                     </div>
                     <!-- Project 7: BBVA Global Net Cash -->
@@ -514,97 +571,97 @@
                             />
                         </div>
                         <div class="p-8 flex flex-col flex-1">
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-outline mb-2 block">Enterprise • Development</span>
+                            <span class="project-cat text-[10px] uppercase tracking-widest font-bold text-outline mb-2 block" data-i18n="p6.cat">Enterprise • Development</span>
                             <h3 class="text-xl font-semibold mb-2">BBVA Global Net Cash</h3>
-                            <p class="text-on-surface-variant text-sm leading-relaxed mb-4">Enterprise treasury management platform — HTML5, CSS3, JS, Git, Adobe CC.</p>
-                            <a class="card-cta" aria-label="View Online: BBVA Global Net Cash (opens in a new tab)" href="https://www.bbvapivot.com/es/" onclick="event.stopPropagation()" target="_blank">View Online <span aria-hidden="true" class="material-symbols-outlined">arrow_outward</span></a>
+                            <p class="text-on-surface-variant text-sm leading-relaxed mb-4" data-i18n="p6.desc">Enterprise treasury management platform — HTML5, CSS3, JS, Git, Adobe CC.</p>
+                            <a class="card-cta" aria-label="View Online: BBVA Global Net Cash (opens in a new tab)" href="https://www.bbvapivot.com/es/" onclick="event.stopPropagation()" target="_blank"><span data-i18n="cta.online">View Online</span> <span aria-hidden="true" class="material-symbols-outlined">arrow_outward</span></a>
                         </div>
                     </div>
                     <!-- Project 8: Future Kids -->
                     <div class="project-card group flex flex-col border rounded-[20px] overflow-hidden transition-all duration-500 ease-in-out cursor-pointer" data-index="7">
                         <div class="aspect-[4/3] overflow-hidden bg-surface-container">
-                            <img alt="Future Kids Website" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-category="Education • Design &amp; Code" src="https://imgproxy.domestika.org/unsafe/rs:fill/plain/src://content-items/002/128/418/capture_futurekids-original.png"
+                            <img alt="Future Kids Website" data-i18n-attr="alt:p7.alt" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-category="Education • Design &amp; Code" src="https://imgproxy.domestika.org/unsafe/rs:fill/plain/src://content-items/002/128/418/capture_futurekids-original.png"
                             />
                         </div>
                         <div class="p-8 flex flex-col flex-1">
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-outline mb-2 block">Education • Design &amp; Code</span>
-                            <h3 class="text-xl font-semibold mb-2">Future Kids Website</h3>
-                            <p class="text-on-surface-variant text-sm leading-relaxed mb-4">Playful and accessible educational website built with WordPress.</p>
-                            <a class="card-cta" aria-label="View Online: Future Kids Website (opens in a new tab)" href="https://futurekids.es/quienes-somos/" onclick="event.stopPropagation()" target="_blank">View Online <span aria-hidden="true" class="material-symbols-outlined">arrow_outward</span></a>
+                            <span class="project-cat text-[10px] uppercase tracking-widest font-bold text-outline mb-2 block" data-i18n="p7.cat">Education • Design &amp; Code</span>
+                            <h3 class="text-xl font-semibold mb-2" data-i18n="p7.title">Future Kids Website</h3>
+                            <p class="text-on-surface-variant text-sm leading-relaxed mb-4" data-i18n="p7.desc">Playful and accessible educational website built with WordPress.</p>
+                            <a class="card-cta" aria-label="View Online: Future Kids Website (opens in a new tab)" href="https://futurekids.es/quienes-somos/" onclick="event.stopPropagation()" target="_blank"><span data-i18n="cta.online">View Online</span> <span aria-hidden="true" class="material-symbols-outlined">arrow_outward</span></a>
                         </div>
                     </div>
                     <!-- Project 9: Inditex UX Visual Design -->
                     <div class="project-card group flex flex-col border rounded-[20px] overflow-hidden transition-all duration-500 ease-in-out cursor-pointer" data-index="8">
                         <div class="aspect-[4/3] overflow-hidden bg-surface-container">
-                            <img alt="Inditex UX Visual Design" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-category="UX Design • Figma" src="https://imgproxy.domestika.org/unsafe/rs:fill/plain/src://content-items/009/516/500/triptico_v3-original.png"
+                            <img alt="Inditex UX Visual Design" data-i18n-attr="alt:p8.alt" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-category="UX Design • Figma" src="https://imgproxy.domestika.org/unsafe/rs:fill/plain/src://content-items/009/516/500/triptico_v3-original.png"
                             />
                         </div>
                         <div class="p-8 flex flex-col flex-1">
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-outline mb-2 block">UX Design • Figma</span>
-                            <h3 class="text-xl font-semibold mb-2">UX Visual Design — Inditex</h3>
-                            <p class="text-on-surface-variant text-sm leading-relaxed mb-4">Infographic and visual design system created with Figma.</p>
-                            <a class="card-cta" aria-label="View in Figma: UX Visual Design — Inditex (opens in a new tab)" href="https://www.figma.com/file/yXkST34IZqvrAkuPPf5DlZ/INDITEX?node-id=97-2&t=jGWobJGG9BRSFP8H-0" onclick="event.stopPropagation()" target="_blank">View in Figma <span aria-hidden="true" class="material-symbols-outlined">arrow_outward</span></a>
+                            <span class="project-cat text-[10px] uppercase tracking-widest font-bold text-outline mb-2 block" data-i18n="p8.cat">UX Design • Figma</span>
+                            <h3 class="text-xl font-semibold mb-2" data-i18n="p8.title">UX Visual Design — Inditex</h3>
+                            <p class="text-on-surface-variant text-sm leading-relaxed mb-4" data-i18n="p8.desc">Infographic and visual design system created with Figma.</p>
+                            <a class="card-cta" aria-label="View in Figma: UX Visual Design — Inditex (opens in a new tab)" href="https://www.figma.com/file/yXkST34IZqvrAkuPPf5DlZ/INDITEX?node-id=97-2&t=jGWobJGG9BRSFP8H-0" onclick="event.stopPropagation()" target="_blank"><span data-i18n="cta.figma">View in Figma</span> <span aria-hidden="true" class="material-symbols-outlined">arrow_outward</span></a>
                         </div>
                     </div>
                     <!-- Project 10: BBVA ESG Dashboard -->
                     <div class="project-card group flex flex-col border rounded-[20px] overflow-hidden transition-all duration-500 ease-in-out cursor-pointer" data-index="9">
                         <div class="aspect-[4/3] overflow-hidden bg-surface-container">
-                            <img alt="BBVA ESG Dashboard" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-category="Fintech • Dashboard Design" src="assets/css/images/esg-ui-ux.png" />
+                            <img alt="BBVA ESG Dashboard" data-i18n-attr="alt:p9.alt" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-category="Fintech • Dashboard Design" src="assets/css/images/esg-ui-ux.png" />
                         </div>
                         <div class="p-8 flex flex-col flex-1">
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-outline mb-2 block">Fintech • Dashboard Design</span>
-                            <h3 class="text-xl font-semibold mb-2">BBVA Dashboard</h3>
-                            <p class="text-on-surface-variant text-sm leading-relaxed mb-4">UI/UX design and development for BBVA's ESG dashboard — PUG, SASS, JS.</p>
-                            <a class="card-cta" aria-label="View Online: BBVA Dashboard (opens in a new tab)" href="https://enriquesaez.github.io/homepage/bbva-oneBank/" onclick="event.stopPropagation()" target="_blank">View Online <span aria-hidden="true" class="material-symbols-outlined">arrow_outward</span></a>
+                            <span class="project-cat text-[10px] uppercase tracking-widest font-bold text-outline mb-2 block" data-i18n="p9.cat">Fintech • Dashboard Design</span>
+                            <h3 class="text-xl font-semibold mb-2" data-i18n="p9.title">BBVA Dashboard</h3>
+                            <p class="text-on-surface-variant text-sm leading-relaxed mb-4" data-i18n="p9.desc">UI/UX design and development for BBVA's ESG dashboard — PUG, SASS, JS.</p>
+                            <a class="card-cta" aria-label="View Online: BBVA Dashboard (opens in a new tab)" href="https://enriquesaez.github.io/homepage/bbva-oneBank/" onclick="event.stopPropagation()" target="_blank"><span data-i18n="cta.online">View Online</span> <span aria-hidden="true" class="material-symbols-outlined">arrow_outward</span></a>
                         </div>
                     </div>
                     <!-- Project 11: Badge Corporate Design -->
                     <div class="project-card group flex flex-col border rounded-[20px] overflow-hidden transition-all duration-500 ease-in-out cursor-pointer" data-index="10">
                         <div class="aspect-[4/3] overflow-hidden bg-surface-container">
-                            <img alt="Badge Corporate Design" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-category="Visual Design • Figma" src="images/badge_bground-white.png" />
+                            <img alt="Badge Corporate Design" data-i18n-attr="alt:p10.alt" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-category="Visual Design • Figma" src="images/badge_bground-white.png" />
                         </div>
                         <div class="p-8 flex flex-col flex-1">
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-outline mb-2 block">Visual Design • Figma</span>
-                            <h3 class="text-xl font-semibold mb-2">Badge — Visual Corporate Design</h3>
-                            <p class="text-on-surface-variant text-sm leading-relaxed mb-4">Corporate identity badge designed with Figma.</p>
-                            <button class="card-cta" aria-label="View Case Study: Badge — Visual Corporate Design" type="button">View Case Study <span aria-hidden="true" class="material-symbols-outlined">arrow_forward</span></button>
+                            <span class="project-cat text-[10px] uppercase tracking-widest font-bold text-outline mb-2 block" data-i18n="p10.cat">Visual Design • Figma</span>
+                            <h3 class="text-xl font-semibold mb-2" data-i18n="p10.title">Badge — Visual Corporate Design</h3>
+                            <p class="text-on-surface-variant text-sm leading-relaxed mb-4" data-i18n="p10.desc">Corporate identity badge designed with Figma.</p>
+                            <button class="card-cta" aria-label="View Case Study: Badge — Visual Corporate Design" type="button"><span data-i18n="cta.case">View Case Study</span> <span aria-hidden="true" class="material-symbols-outlined">arrow_forward</span></button>
                         </div>
                     </div>
                     <!-- Project 12: API Village Email -->
                     <div class="project-card group flex flex-col border rounded-[20px] overflow-hidden transition-all duration-500 ease-in-out cursor-pointer" data-index="11">
                         <div class="aspect-[4/3] overflow-hidden bg-surface-container">
-                            <img alt="API Village Visual UX/UI Design" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-category="UI/UX Design • Figma" src="https://imgproxy.domestika.org/unsafe/rs:fill/plain/src://content-items/009/432/865/email_template_api-village_V4-original.png"
+                            <img alt="API Village Visual UX/UI Design" data-i18n-attr="alt:p11.alt" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-category="UI/UX Design • Figma" src="https://imgproxy.domestika.org/unsafe/rs:fill/plain/src://content-items/009/432/865/email_template_api-village_V4-original.png"
                             />
                         </div>
                         <div class="p-8 flex flex-col flex-1">
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-outline mb-2 block">UI/UX Design • Figma</span>
-                            <h3 class="text-xl font-semibold mb-2">API Village — Visual UX/UI Design</h3>
-                            <p class="text-on-surface-variant text-sm leading-relaxed mb-4">Email template and visual interface design made with Figma.</p>
-                            <button class="card-cta" aria-label="View Case Study: API Village — Visual UX/UI Design" type="button">View Case Study <span aria-hidden="true" class="material-symbols-outlined">arrow_forward</span></button>
+                            <span class="project-cat text-[10px] uppercase tracking-widest font-bold text-outline mb-2 block" data-i18n="p11.cat">UI/UX Design • Figma</span>
+                            <h3 class="text-xl font-semibold mb-2" data-i18n="p11.title">API Village — Visual UX/UI Design</h3>
+                            <p class="text-on-surface-variant text-sm leading-relaxed mb-4" data-i18n="p11.desc">Email template and visual interface design made with Figma.</p>
+                            <button class="card-cta" aria-label="View Case Study: API Village — Visual UX/UI Design" type="button"><span data-i18n="cta.case">View Case Study</span> <span aria-hidden="true" class="material-symbols-outlined">arrow_forward</span></button>
                         </div>
                     </div>
                     <!-- Project 13: Figma Recipe -->
                     <div class="project-card group flex flex-col border rounded-[20px] overflow-hidden transition-all duration-500 ease-in-out cursor-pointer" data-index="12">
                         <div class="aspect-[4/3] overflow-hidden bg-surface-container">
-                            <img alt="Visual Design Recipe" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-category="Visual Design • Figma" src="images/figma-recipe.jpg" />
+                            <img alt="Visual Design Recipe" data-i18n-attr="alt:p12.alt" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-category="Visual Design • Figma" src="images/figma-recipe.jpg" />
                         </div>
                         <div class="p-8 flex flex-col flex-1">
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-outline mb-2 block">Visual Design • Figma</span>
-                            <h3 class="text-xl font-semibold mb-2">Visual Design</h3>
-                            <p class="text-on-surface-variant text-sm leading-relaxed mb-4">Visual design exercise created with Figma.</p>
-                            <button class="card-cta" aria-label="View Case Study: Visual Design" type="button">View Case Study <span aria-hidden="true" class="material-symbols-outlined">arrow_forward</span></button>
+                            <span class="project-cat text-[10px] uppercase tracking-widest font-bold text-outline mb-2 block" data-i18n="p12.cat">Visual Design • Figma</span>
+                            <h3 class="text-xl font-semibold mb-2" data-i18n="p12.title">Visual Design</h3>
+                            <p class="text-on-surface-variant text-sm leading-relaxed mb-4" data-i18n="p12.desc">Visual design exercise created with Figma.</p>
+                            <button class="card-cta" aria-label="View Case Study: Visual Design" type="button"><span data-i18n="cta.case">View Case Study</span> <span aria-hidden="true" class="material-symbols-outlined">arrow_forward</span></button>
                         </div>
                     </div>
                     <!-- Project 14: Bankia Dashboard -->
                     <div class="project-card group flex flex-col border rounded-[20px] overflow-hidden transition-all duration-500 ease-in-out cursor-pointer" data-index="13">
                         <div class="aspect-[4/3] overflow-hidden bg-surface-container">
-                            <img alt="Bankia Dashboard Fintech" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-category="Fintech • Product Design" src="images/bankia-dashboard.png" />
+                            <img alt="Bankia Dashboard Fintech" data-i18n-attr="alt:p13.alt" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-category="Fintech • Product Design" src="images/bankia-dashboard.png" />
                         </div>
                         <div class="p-8 flex flex-col flex-1">
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-outline mb-2 block">Fintech • Product Design</span>
-                            <h3 class="text-xl font-semibold mb-2">Dashboard — Fintech Project</h3>
-                            <p class="text-on-surface-variant text-sm leading-relaxed mb-4">Banking dashboard developed with PUG, SCSS, Javascript and Invision.</p>
-                            <button class="card-cta" aria-label="View Case Study: Dashboard — Fintech Project" type="button">View Case Study <span aria-hidden="true" class="material-symbols-outlined">arrow_forward</span></button>
+                            <span class="project-cat text-[10px] uppercase tracking-widest font-bold text-outline mb-2 block" data-i18n="p13.cat">Fintech • Product Design</span>
+                            <h3 class="text-xl font-semibold mb-2" data-i18n="p13.title">Dashboard — Fintech Project</h3>
+                            <p class="text-on-surface-variant text-sm leading-relaxed mb-4" data-i18n="p13.desc">Banking dashboard developed with PUG, SCSS, Javascript and Invision.</p>
+                            <button class="card-cta" aria-label="View Case Study: Dashboard — Fintech Project" type="button"><span data-i18n="cta.case">View Case Study</span> <span aria-hidden="true" class="material-symbols-outlined">arrow_forward</span></button>
                         </div>
                     </div>
                     <!-- Project 15: Spanish in Nature -->
@@ -614,49 +671,49 @@
                             />
                         </div>
                         <div class="p-8 flex flex-col flex-1">
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-outline mb-2 block">WordPress • Full Design</span>
+                            <span class="project-cat text-[10px] uppercase tracking-widest font-bold text-outline mb-2 block" data-i18n="p14.cat">WordPress • Full Design</span>
                             <h3 class="text-xl font-semibold mb-2">Spanish in Nature</h3>
-                            <p class="text-on-surface-variant text-sm leading-relaxed mb-4">Complete design and development based in WordPress.</p>
-                            <button class="card-cta" aria-label="View Case Study: Spanish in Nature" type="button">View Case Study <span aria-hidden="true" class="material-symbols-outlined">arrow_forward</span></button>
+                            <p class="text-on-surface-variant text-sm leading-relaxed mb-4" data-i18n="p14.desc">Complete design and development based in WordPress.</p>
+                            <button class="card-cta" aria-label="View Case Study: Spanish in Nature" type="button"><span data-i18n="cta.case">View Case Study</span> <span aria-hidden="true" class="material-symbols-outlined">arrow_forward</span></button>
                         </div>
                     </div>
                     <!-- Project 16: Bootstrap Template -->
                     <div class="project-card group flex flex-col border rounded-[20px] overflow-hidden transition-all duration-500 ease-in-out cursor-pointer" data-index="15">
                         <div class="aspect-[4/3] overflow-hidden bg-surface-container">
-                            <img alt="Bootstrap Template Tourist Guide" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-category="Frontend • Bootstrap" src="https://imgproxy.domestika.org/unsafe/rs:fill/plain/src://content-items/002/177/705/guiat-original.png"
+                            <img alt="Bootstrap Template Tourist Guide" data-i18n-attr="alt:p15.alt" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-category="Frontend • Bootstrap" src="https://imgproxy.domestika.org/unsafe/rs:fill/plain/src://content-items/002/177/705/guiat-original.png"
                             />
                         </div>
                         <div class="p-8 flex flex-col flex-1">
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-outline mb-2 block">Frontend • Bootstrap</span>
-                            <h3 class="text-xl font-semibold mb-2">Bootstrap Template</h3>
-                            <p class="text-on-surface-variant text-sm leading-relaxed mb-4">Responsive markup built with HTML, CSS3 and Bootstrap.</p>
-                            <button class="card-cta" aria-label="View Case Study: Bootstrap Template" type="button">View Case Study <span aria-hidden="true" class="material-symbols-outlined">arrow_forward</span></button>
+                            <span class="project-cat text-[10px] uppercase tracking-widest font-bold text-outline mb-2 block">Frontend • Bootstrap</span>
+                            <h3 class="text-xl font-semibold mb-2" data-i18n="p15.title">Bootstrap Template</h3>
+                            <p class="text-on-surface-variant text-sm leading-relaxed mb-4" data-i18n="p15.desc">Responsive markup built with HTML, CSS3 and Bootstrap.</p>
+                            <button class="card-cta" aria-label="View Case Study: Bootstrap Template" type="button"><span data-i18n="cta.case">View Case Study</span> <span aria-hidden="true" class="material-symbols-outlined">arrow_forward</span></button>
                         </div>
                     </div>
                     <!-- Project 17: Canal+ UX Design -->
                     <div class="project-card group flex flex-col border rounded-[20px] overflow-hidden transition-all duration-500 ease-in-out cursor-pointer" data-index="16">
                         <div class="aspect-[4/3] overflow-hidden bg-surface-container">
-                            <img alt="Canal+ UX Design" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-category="UX Design • Canal+" src="https://imgproxy.domestika.org/unsafe/rs:fill/plain/src://content-items/001/263/938/cc-original.png"
+                            <img alt="Canal+ UX Design" data-i18n-attr="alt:p16.alt" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-category="UX Design • Canal+" src="https://imgproxy.domestika.org/unsafe/rs:fill/plain/src://content-items/001/263/938/cc-original.png"
                             />
                         </div>
                         <div class="p-8 flex flex-col flex-1">
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-outline mb-2 block">UX Design • Canal+</span>
-                            <h3 class="text-xl font-semibold mb-2">UX Design — Canal+</h3>
-                            <p class="text-on-surface-variant text-sm leading-relaxed mb-4">HTML, Sass &amp; Jade markup and web services integration.</p>
-                            <button class="card-cta" aria-label="View Case Study: UX Design — Canal+" type="button">View Case Study <span aria-hidden="true" class="material-symbols-outlined">arrow_forward</span></button>
+                            <span class="project-cat text-[10px] uppercase tracking-widest font-bold text-outline mb-2 block" data-i18n="p16.cat">UX Design • Canal+</span>
+                            <h3 class="text-xl font-semibold mb-2" data-i18n="p16.title">UX Design — Canal+</h3>
+                            <p class="text-on-surface-variant text-sm leading-relaxed mb-4" data-i18n="p16.desc">HTML, Sass &amp; Jade markup and web services integration.</p>
+                            <button class="card-cta" aria-label="View Case Study: UX Design — Canal+" type="button"><span data-i18n="cta.case">View Case Study</span> <span aria-hidden="true" class="material-symbols-outlined">arrow_forward</span></button>
                         </div>
                     </div>
                     <!-- Project 18: Tourist Guide Córdoba -->
                     <div class="project-card group flex flex-col border rounded-[20px] overflow-hidden transition-all duration-500 ease-in-out cursor-pointer" data-index="17">
                         <div class="aspect-[4/3] overflow-hidden bg-surface-container">
-                            <img alt="Tourist Guide Córdoba" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-category="WordPress • Web Design" src="https://imgproxy.domestika.org/unsafe/rs:fill/plain/src://content-items/000/409/223/responsive_design-original.jpg"
+                            <img alt="Tourist Guide Córdoba" data-i18n-attr="alt:p17.alt" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-category="WordPress • Web Design" src="https://imgproxy.domestika.org/unsafe/rs:fill/plain/src://content-items/000/409/223/responsive_design-original.jpg"
                             />
                         </div>
                         <div class="p-8 flex flex-col flex-1">
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-outline mb-2 block">WordPress • Web Design</span>
-                            <h3 class="text-xl font-semibold mb-2">Tourist Guide Córdoba</h3>
-                            <p class="text-on-surface-variant text-sm leading-relaxed mb-4">Complete design and development based in WordPress.</p>
-                            <button class="card-cta" aria-label="View Case Study: Tourist Guide Córdoba" type="button">View Case Study <span aria-hidden="true" class="material-symbols-outlined">arrow_forward</span></button>
+                            <span class="project-cat text-[10px] uppercase tracking-widest font-bold text-outline mb-2 block" data-i18n="p17.cat">WordPress • Web Design</span>
+                            <h3 class="text-xl font-semibold mb-2" data-i18n="p17.title">Tourist Guide Córdoba</h3>
+                            <p class="text-on-surface-variant text-sm leading-relaxed mb-4" data-i18n="p17.desc">Complete design and development based in WordPress.</p>
+                            <button class="card-cta" aria-label="View Case Study: Tourist Guide Córdoba" type="button"><span data-i18n="cta.case">View Case Study</span> <span aria-hidden="true" class="material-symbols-outlined">arrow_forward</span></button>
                         </div>
                     </div>
                     <!-- Project 19: Cursogram -->
@@ -666,35 +723,35 @@
                             />
                         </div>
                         <div class="p-8 flex flex-col flex-1">
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-outline mb-2 block">Web Design • LifeRay</span>
+                            <span class="project-cat text-[10px] uppercase tracking-widest font-bold text-outline mb-2 block" data-i18n="p18.cat">Web Design • LifeRay</span>
                             <h3 class="text-xl font-semibold mb-2">Cursogram</h3>
-                            <p class="text-on-surface-variant text-sm leading-relaxed mb-4">Web design and integration with LifeRay platform.</p>
-                            <button class="card-cta" aria-label="View Case Study: Cursogram" type="button">View Case Study <span aria-hidden="true" class="material-symbols-outlined">arrow_forward</span></button>
+                            <p class="text-on-surface-variant text-sm leading-relaxed mb-4" data-i18n="p18.desc">Web design and integration with LifeRay platform.</p>
+                            <button class="card-cta" aria-label="View Case Study: Cursogram" type="button"><span data-i18n="cta.case">View Case Study</span> <span aria-hidden="true" class="material-symbols-outlined">arrow_forward</span></button>
                         </div>
                     </div>
                     <!-- Project 20: BBVA Web Dev -->
                     <div class="project-card group flex flex-col border rounded-[20px] overflow-hidden transition-all duration-500 ease-in-out cursor-pointer" data-index="19">
                         <div class="aspect-[4/3] overflow-hidden bg-surface-container">
-                            <img alt="BBVA Web Development" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-category="Web Development • HTML5" src="images/bbva-dashboard.png" />
+                            <img alt="BBVA Web Development" data-i18n-attr="alt:p19.alt" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-category="Web Development • HTML5" src="images/bbva-dashboard.png" />
                         </div>
                         <div class="p-8 flex flex-col flex-1">
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-outline mb-2 block">Web Development • HTML5</span>
-                            <h3 class="text-xl font-semibold mb-2">Web Development</h3>
-                            <p class="text-on-surface-variant text-sm leading-relaxed mb-4">Frontend development made with HTML5 &amp; CSS3.</p>
-                            <button class="card-cta" aria-label="View Case Study: Web Development" type="button">View Case Study <span aria-hidden="true" class="material-symbols-outlined">arrow_forward</span></button>
+                            <span class="project-cat text-[10px] uppercase tracking-widest font-bold text-outline mb-2 block" data-i18n="p19.cat">Web Development • HTML5</span>
+                            <h3 class="text-xl font-semibold mb-2" data-i18n="p19.title">Web Development</h3>
+                            <p class="text-on-surface-variant text-sm leading-relaxed mb-4" data-i18n="p19.desc">Frontend development made with HTML5 &amp; CSS3.</p>
+                            <button class="card-cta" aria-label="View Case Study: Web Development" type="button"><span data-i18n="cta.case">View Case Study</span> <span aria-hidden="true" class="material-symbols-outlined">arrow_forward</span></button>
                         </div>
                     </div>
                     <!-- Project 21: Canal+ Advertising -->
                     <div class="project-card group flex flex-col border rounded-[20px] overflow-hidden transition-all duration-500 ease-in-out cursor-pointer" data-index="20">
                         <div class="aspect-[4/3] overflow-hidden bg-surface-container">
-                            <img alt="Canal+ Advertising Campaigns" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-category="Advertising • Design" src="https://imgproxy.domestika.org/unsafe/rs:fill/plain/src://content-items/001/273/495/dentro-original.jpg"
+                            <img alt="Canal+ Advertising Campaigns" data-i18n-attr="alt:p20.alt" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-category="Advertising • Design" src="https://imgproxy.domestika.org/unsafe/rs:fill/plain/src://content-items/001/273/495/dentro-original.jpg"
                             />
                         </div>
                         <div class="p-8 flex flex-col flex-1">
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-outline mb-2 block">Advertising • Design</span>
-                            <h3 class="text-xl font-semibold mb-2">Advertising Campaigns — Canal+</h3>
-                            <p class="text-on-surface-variant text-sm leading-relaxed mb-4">Advertising campaign design and HTML &amp; CSS markup.</p>
-                            <button class="card-cta" aria-label="View Case Study: Advertising Campaigns — Canal+" type="button">View Case Study <span aria-hidden="true" class="material-symbols-outlined">arrow_forward</span></button>
+                            <span class="project-cat text-[10px] uppercase tracking-widest font-bold text-outline mb-2 block" data-i18n="p20.cat">Advertising • Design</span>
+                            <h3 class="text-xl font-semibold mb-2" data-i18n="p20.title">Advertising Campaigns — Canal+</h3>
+                            <p class="text-on-surface-variant text-sm leading-relaxed mb-4" data-i18n="p20.desc">Advertising campaign design and HTML &amp; CSS markup.</p>
+                            <button class="card-cta" aria-label="View Case Study: Advertising Campaigns — Canal+" type="button"><span data-i18n="cta.case">View Case Study</span> <span aria-hidden="true" class="material-symbols-outlined">arrow_forward</span></button>
                         </div>
                     </div>
                     <!-- Project 22: Garrigues Intranet -->
@@ -704,10 +761,10 @@
                             />
                         </div>
                         <div class="p-8 flex flex-col flex-1">
-                            <span class="text-[10px] uppercase tracking-widest font-bold text-outline mb-2 block">Corporate • Intranet Design</span>
+                            <span class="project-cat text-[10px] uppercase tracking-widest font-bold text-outline mb-2 block" data-i18n="p21.cat">Corporate • Intranet Design</span>
                             <h3 class="text-xl font-semibold mb-2">Centro de Estudios Garrigues</h3>
-                            <p class="text-on-surface-variant text-sm leading-relaxed mb-4">Full web design of corporate Intranet.</p>
-                            <button class="card-cta" aria-label="View Case Study: Centro de Estudios Garrigues" type="button">View Case Study <span aria-hidden="true" class="material-symbols-outlined">arrow_forward</span></button>
+                            <p class="text-on-surface-variant text-sm leading-relaxed mb-4" data-i18n="p21.desc">Full web design of corporate Intranet.</p>
+                            <button class="card-cta" aria-label="View Case Study: Centro de Estudios Garrigues" type="button"><span data-i18n="cta.case">View Case Study</span> <span aria-hidden="true" class="material-symbols-outlined">arrow_forward</span></button>
                         </div>
                     </div>
                 </div>
@@ -717,7 +774,7 @@
         <!-- Skills/Tools -->
         <section class="py-24 px-6 bg-surface" id="toolkit-expertise">
             <div class="max-w-5xl mx-auto text-center">
-                <h2 class="text-3xl font-semibold mb-12 tracking-tight">Toolkit &amp; Expertise</h2>
+                <h2 class="text-3xl font-semibold mb-12 tracking-tight" data-i18n="toolkit.title">Toolkit &amp; Expertise</h2>
                 <div class="flex flex-wrap justify-center gap-3"><span class="px-6 py-2 bg-surface-container-lowest border border-outline-variant/20 rounded-full text-sm font-medium text-on-surface-variant">HTML</span>
                     <span class="px-6 py-2 bg-surface-container-lowest border border-outline-variant/20 rounded-full text-sm font-medium text-on-surface-variant">SCSS / CSS</span>
                     <span class="px-6 py-2 bg-surface-container-lowest border border-outline-variant/20 rounded-full text-sm font-medium text-on-surface-variant">Tailwind CSS</span>
@@ -725,7 +782,7 @@
                     <span class="px-6 py-2 bg-surface-container-lowest border border-outline-variant/20 rounded-full text-sm font-medium text-on-surface-variant">PrimeNG</span>
                     <span class="px-6 py-2 bg-surface-container-lowest border border-outline-variant/20 rounded-full text-sm font-medium text-on-surface-variant">PUG-JADE</span>
                     <span class="px-6 py-2 bg-surface-container-lowest border border-outline-variant/20 rounded-full text-sm font-medium text-on-surface-variant">Git</span>
-                    <span class="px-6 py-2 bg-surface-container-lowest border border-outline-variant/20 rounded-full text-sm font-medium text-on-surface-variant">Figma expert</span>
+                    <span class="px-6 py-2 bg-surface-container-lowest border border-outline-variant/20 rounded-full text-sm font-medium text-on-surface-variant" data-i18n="toolkit.figma">Figma expert</span>
                     <span class="px-6 py-2 bg-surface-container-lowest border border-outline-variant/20 rounded-full text-sm font-medium text-on-surface-variant">Sketch</span>
                     <span class="px-6 py-2 bg-surface-container-lowest border border-outline-variant/20 rounded-full text-sm font-medium text-on-surface-variant">Adobe</span>
                     <span class="px-6 py-2 bg-surface-container-lowest border border-outline-variant/20 rounded-full text-sm font-medium text-on-surface-variant">Design System</span>
@@ -737,7 +794,7 @@
         <footer class="py-20 px-8 w-full flex flex-col md:flex-row justify-between items-center max-w-7xl mx-auto rounded-t-xl">
             <div class="mb-8 md:mb-0">
                 <span class="font-bold text-zinc-900 dark:text-zinc-100 block mb-2">Enrique Sáez</span>
-                <p class="font-['Inter'] text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">© 2026 Enrique Sáez. UI / UX &amp; Markup HTML Developer.</p>
+                <p class="font-['Inter'] text-sm leading-relaxed text-zinc-600 dark:text-zinc-400" data-i18n="footer.copy">© 2026 Enrique Sáez. UI / UX &amp; Markup HTML Developer.</p>
             </div>
             <div class="flex gap-8"><a class="text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 underline-offset-4 hover:underline transition-opacity text-sm" href="https://www.linkedin.com/in/enriquesaez/">LinkedIn</a>
                 <a class="text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 underline-offset-4 hover:underline transition-opacity text-sm" href="https://dribbble.com/saez240">Dribbble</a>
@@ -782,6 +839,177 @@
             syncButtons();
         })();
 
+        /* I18N: el inglés es el texto original del HTML; el español vive en este diccionario */
+        const I18N_ES = {
+          "meta.title": "Enrique Sáez | Diseñador de producto e ingeniero",
+          "lang.group": "Idioma",
+          "theme.group": "Tema de color",
+          "theme.light": "Tema claro",
+          "theme.dark": "Tema oscuro",
+          "nav.work": "Proyectos destacados",
+          "nav.workShort": "Proyectos",
+          "nav.toolkit": "Herramientas y experiencia",
+          "nav.toolkitShort": "Stack",
+          "lightbox.close": "Cerrar",
+          "lightbox.prev": "Proyecto anterior",
+          "lightbox.next": "Proyecto siguiente",
+          "hero.title": "Hola, soy UX/UI Developer: diseño la interfaz y escribo su CSS",
+          "hero.intro": "Especialista en design systems, del Figma al código en producción",
+          "hero.viewProjects": "Ver proyectos",
+          "hero.resume": "Descargar CV [pdf]",
+          "hero.resumeHref": "https://enriquesaez.github.io/homepage/cv/cv_enrique_ux_esp_oc.pdf",
+          "hero.video": "Vídeo de presentación de Enrique Sáez",
+          "about.title": "Sistemas de diseño e ingeniería frontend",
+          "about.text": "Cierro la brecha entre diseño y producción. Con años de experiencia creando interfaces digitales para marcas como BBVA, RTVE e Inditex, combino el ojo de un diseñador con el rigor de un desarrollador: de los componentes en Figma a un código mantenible y escalable.",
+          "about.ds.title": "Sistemas de diseño",
+          "about.ds.text": "Librerías de componentes y arquitectura de design tokens que conectan Figma con HTML, SCSS y Angular en producción.",
+          "about.stack.title": "Stack frontend",
+          "about.stack.text": "HTML5, SCSS, Tailwind CSS, AngularJS, PUG/JADE y Git: interfaces pixel-perfect pensadas para el rendimiento y la accesibilidad.",
+          "about.uiux.title": "Diseño UI/UX",
+          "about.uiux.text": "Diseño centrado en el usuario con Figma, Sketch y Adobe CC: de wireframes y prototipos a la identidad visual de marca.",
+          "about.imgAlt": "Proyecto de diseño UI para CoreTalent",
+          "work.title": "Proyectos destacados",
+          "work.intro": "Una selección de proyectos de diseño e ingeniería.",
+          "cta.figma": "Ver en Figma",
+          "cta.prototype": "Ver prototipo",
+          "cta.online": "Ver online",
+          "cta.case": "Ver caso de estudio",
+          "cta.newTab": " (se abre en una pestaña nueva)",
+          "toolkit.title": "Herramientas y experiencia",
+          "toolkit.figma": "Experto en Figma",
+          "footer.copy": "© 2026 Enrique Sáez. Desarrollador UI / UX y maquetador HTML.",
+          "p0.cat": "Sistema de diseño • Figma",
+          "p0.title": "Inercya Design System — Componentes",
+          "p0.desc": "Librería de componentes (botones, formularios y tablas) creada en Figma.",
+          "p0.alt": "Componentes del Inercya Design System",
+          "p1.cat": "Sistema de diseño • Figma",
+          "p1.title": "Inercya Design System — Componentes base",
+          "p1.desc": "Primitivas básicas (text, box, stack, surface, icon) creadas en Figma.",
+          "p1.alt": "Componentes base del Inercya Design System",
+          "p2.cat": "Diseño UI/UX • Figma",
+          "p2.title": "CoreTalent — Diseño de interfaz",
+          "p2.desc": "Diseño de interfaz en alta fidelidad con prototipo interactivo.",
+          "p2.alt": "Diseño UI de CoreTalent",
+          "p3.cat": "Desarrollo web • Angular",
+          "p3.desc": "Desarrollo de web corporativa con HTML5 y AngularJS.",
+          "p3.alt": "Desarrollo en Angular para InsudPharma",
+          "p4.cat": "Medios • Diseño UX",
+          "p4.desc": "Desarrollo web y diseño UX para la radiotelevisión pública.",
+          "p5.title": "Desarrollo web",
+          "p5.desc": "Proyecto web responsive con HTML5, SASS y pipeline de assets.",
+          "p5.alt": "Desarrollo web con HTML5 y SASS",
+          "p6.cat": "Empresa • Desarrollo",
+          "p6.desc": "Plataforma de gestión de tesorería para empresas: HTML5, CSS3, JS, Git, Adobe CC.",
+          "p7.cat": "Educación • Diseño y código",
+          "p7.title": "Web de Future Kids",
+          "p7.desc": "Web educativa, lúdica y accesible, creada con WordPress.",
+          "p7.alt": "Web de Future Kids",
+          "p8.cat": "Diseño UX • Figma",
+          "p8.title": "Diseño visual UX — Inditex",
+          "p8.desc": "Infografía y sistema de diseño visual creados con Figma.",
+          "p8.alt": "Diseño visual UX para Inditex",
+          "p9.cat": "Fintech • Diseño de dashboard",
+          "p9.title": "Dashboard de BBVA",
+          "p9.desc": "Diseño UI/UX y desarrollo del dashboard ESG de BBVA: PUG, SASS, JS.",
+          "p9.alt": "Dashboard ESG de BBVA",
+          "p10.cat": "Diseño visual • Figma",
+          "p10.title": "Badge — Diseño visual corporativo",
+          "p10.desc": "Badge de identidad corporativa diseñado en Figma.",
+          "p10.alt": "Diseño de badge corporativo",
+          "p11.cat": "Diseño UI/UX • Figma",
+          "p11.title": "API Village — Diseño visual UX/UI",
+          "p11.desc": "Plantilla de email y diseño visual de interfaz hechos con Figma.",
+          "p11.alt": "Diseño visual UX/UI para API Village",
+          "p12.cat": "Diseño visual • Figma",
+          "p12.title": "Diseño visual",
+          "p12.desc": "Ejercicio de diseño visual creado con Figma.",
+          "p12.alt": "Diseño visual de una receta",
+          "p13.cat": "Fintech • Diseño de producto",
+          "p13.title": "Dashboard — Proyecto fintech",
+          "p13.desc": "Dashboard bancario desarrollado con PUG, SCSS, Javascript e Invision.",
+          "p13.alt": "Dashboard fintech de Bankia",
+          "p14.cat": "WordPress • Diseño completo",
+          "p14.desc": "Diseño y desarrollo completos en WordPress.",
+          "p15.title": "Plantilla Bootstrap",
+          "p15.desc": "Maquetación responsive con HTML, CSS3 y Bootstrap.",
+          "p15.alt": "Plantilla Bootstrap para una guía turística",
+          "p16.cat": "Diseño UX • Canal+",
+          "p16.title": "Diseño UX — Canal+",
+          "p16.desc": "Maquetación con HTML, Sass y Jade e integración de servicios web.",
+          "p16.alt": "Diseño UX para Canal+",
+          "p17.cat": "WordPress • Diseño web",
+          "p17.title": "Guía turística de Córdoba",
+          "p17.desc": "Diseño y desarrollo completos en WordPress.",
+          "p17.alt": "Guía turística de Córdoba",
+          "p18.cat": "Diseño web • LifeRay",
+          "p18.desc": "Diseño web e integración con la plataforma LifeRay.",
+          "p19.cat": "Desarrollo web • HTML5",
+          "p19.title": "Desarrollo web",
+          "p19.desc": "Desarrollo frontend con HTML5 y CSS3.",
+          "p19.alt": "Desarrollo web para BBVA",
+          "p20.cat": "Publicidad • Diseño",
+          "p20.title": "Campañas publicitarias — Canal+",
+          "p20.desc": "Diseño de campañas publicitarias y maquetación HTML y CSS.",
+          "p20.alt": "Campañas publicitarias de Canal+",
+          "p21.cat": "Corporativo • Diseño de intranet",
+          "p21.desc": "Diseño web completo de la intranet corporativa."
+        };
+
+        (function () {
+            const root = document.documentElement;
+            const textEls = document.querySelectorAll('[data-i18n]');
+            const attrEls = document.querySelectorAll('[data-i18n-attr]');
+            const langButtons = document.querySelectorAll('.lang-switch__btn');
+            const titleEn = document.title;
+
+            const parseAttrs = el => el.dataset.i18nAttr.split(';').map(pair => pair.split(':'));
+
+            // Guarda el texto original en inglés antes de cualquier cambio
+            textEls.forEach(el => { el.dataset.i18nEn = el.textContent; });
+            attrEls.forEach(el => {
+                el._i18nEn = {};
+                parseAttrs(el).forEach(([attr]) => { el._i18nEn[attr] = el.getAttribute(attr); });
+            });
+
+            function t(lang, key, fallback) {
+                return lang === 'es' && I18N_ES[key] != null ? I18N_ES[key] : fallback;
+            }
+
+            function applyLang(lang) {
+                root.lang = lang;
+                document.title = t(lang, 'meta.title', titleEn);
+
+                textEls.forEach(el => { el.textContent = t(lang, el.dataset.i18n, el.dataset.i18nEn); });
+                attrEls.forEach(el => {
+                    parseAttrs(el).forEach(([attr, key]) => el.setAttribute(attr, t(lang, key, el._i18nEn[attr])));
+                });
+
+                // Etiqueta accesible de los botones de las tarjetas: acción + proyecto (+ pestaña nueva)
+                document.querySelectorAll('.card-cta').forEach(cta => {
+                    const action = cta.querySelector('[data-i18n]').textContent;
+                    const title = cta.closest('.project-card').querySelector('h3').textContent;
+                    const newTab = cta.tagName === 'A' ? t(lang, 'cta.newTab', ' (opens in a new tab)') : '';
+                    cta.setAttribute('aria-label', action + ': ' + title + newTab);
+                });
+
+                langButtons.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.langValue === lang)));
+            }
+
+            langButtons.forEach(btn => btn.addEventListener('click', () => {
+                const lang = btn.dataset.langValue;
+                try { localStorage.setItem('lang', lang); } catch (e) {}
+                // Si la URL lleva ?lang=, se actualiza para que una recarga respete la elección
+                const url = new URL(location.href);
+                if (url.searchParams.has('lang')) {
+                    url.searchParams.set('lang', lang);
+                    history.replaceState(null, '', url);
+                }
+                applyLang(lang);
+            }));
+
+            applyLang(root.lang === 'es' ? 'es' : 'en');
+        })();
+
         const lightbox = document.getElementById('lightbox');
         const lightboxImg = document.getElementById('lightbox-img');
         const lightboxTitle = document.getElementById('lightbox-title');
@@ -792,14 +1020,11 @@
         const projectCards = document.querySelectorAll('.project-card');
         
         let currentIndex = 0;
-        const projects = Array.from(projectCards).map(card => {
-            const img = card.querySelector('img');
-            return {
-                src: img.src,
-                title: card.querySelector('h3').innerText,
-                category: img.getAttribute('data-category')
-            };
-        });
+        // Título y categoría se leen al abrir, para que salgan en el idioma activo
+        const projects = Array.from(projectCards).map(card => ({
+            src: card.querySelector('img').src,
+            card
+        }));
 
         function openLightbox(index) {
             currentIndex = index;
@@ -822,8 +1047,10 @@
             
             setTimeout(() => {
                 lightboxImg.src = project.src;
-                lightboxTitle.innerText = project.title;
-                lightboxCategory.innerText = project.category;
+                const title = project.card.querySelector('h3').textContent;
+                lightboxTitle.textContent = title;
+                lightboxCategory.textContent = project.card.querySelector('.project-cat').textContent;
+                lightboxImg.alt = title;
                 lightboxImg.onload = () => {
                     lightboxImg.style.opacity = '1';
                 };
